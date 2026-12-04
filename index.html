@@ -163,6 +163,9 @@ body { background:#000; color:#fff; overflow:hidden; }
 #grain { position:absolute; inset:0; z-index:20; pointer-events:none; opacity:.07; mix-blend-mode:overlay; }
 #bar { position:fixed; right:max(12px,env(safe-area-inset-right,0px)); bottom:calc(10px + env(safe-area-inset-bottom,0px)); display:flex; gap:6px; align-items:center; z-index:100; opacity:.35; transition:opacity .2s; font:500 12px var(--mono); }
 #bar:hover, #bar:focus-within { opacity:1; }
+/* The buttons only show while the mouse moves, and never in full screen, so nothing sits on the film. Notes live in the presenter window (P). */
+body.idle #bar, body.fs #bar { opacity:0; pointer-events:none; }
+body.fs, body.fs.idle { cursor:none; }
 #bar button { font:inherit; color:#ddd; background:#161616; border:1px solid #333; padding:6px 10px; cursor:pointer; }
 #bar button:focus-visible { outline:2px solid #fff; }
 #count { color:#aaa; padding:0 6px; font-variant-numeric:tabular-nums; }
@@ -399,6 +402,9 @@ $('b-next').addEventListener('click', next); $('b-prev').addEventListener('click
 $('b-notes').addEventListener('click', function () { toggle('notes'); });
 $('b-timer').addEventListener('click', function () { toggle('timer'); });
 $('b-full').addEventListener('click', full);
+var idleT = null; function wake() { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(function () { document.body.classList.add('idle'); }, 2000); }
+document.body.classList.add('idle'); document.addEventListener('mousemove', wake);
+document.addEventListener('fullscreenchange', function () { document.body.classList.toggle('fs', !!document.fullscreenElement); });
 $('b-pres').addEventListener('click', presenter);
 document.addEventListener('keydown', function (e) {
   var k = e.key;
