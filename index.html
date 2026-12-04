@@ -383,9 +383,11 @@ function show(n, fromHash) {
 }
 /* Presenter view: press P to open the notes in a second window. Both windows stay in step on this computer, and the arrow keys or a clicker work in either one. */
 var chan = null; try { chan = new BroadcastChannel('other-half-deck'); } catch (e) {}
-function sendState() { if (chan) chan.postMessage({ type: 'state', cur: cur, step: step, beats: +(shots[cur].dataset.beats || 0), n: shots.length, notes: shots.map(function (x) { return x.dataset.notes || ''; }), t0: t0 }); }
-if (chan) chan.onmessage = function (e) { var d = e.data || {}; if (d.type !== 'cmd') return; if (d.cmd === 'next') next(); else if (d.cmd === 'prev') prev(); else if (d.cmd === 'goto') show(d.i); else if (d.cmd === 'reset') { t0 = null; show(0); } else sendState(); };
-function presenter() { var w = null; try { w = window.open('presenter.html', 'oh-presenter', 'width=1200,height=800'); } catch (e) {} if (!w) $('notes').hidden = false; }
+/* Each deck window has its own id, so a notes window only follows the deck that opened it, even if other copies of the deck are open. */
+var deckId = Math.random().toString(36).slice(2, 8);
+function sendState() { if (chan) chan.postMessage({ type: 'state', deck: deckId, cur: cur, step: step, beats: +(shots[cur].dataset.beats || 0), n: shots.length, notes: shots.map(function (x) { return x.dataset.notes || ''; }), t0: t0 }); }
+if (chan) chan.onmessage = function (e) { var d = e.data || {}; if (d.type !== 'cmd' || (d.to && d.to !== deckId)) return; if (d.cmd === 'next') next(); else if (d.cmd === 'prev') prev(); else if (d.cmd === 'goto') show(d.i); else if (d.cmd === 'reset') { t0 = null; show(0); } else sendState(); };
+function presenter() { var w = null; try { w = window.open('presenter.html#' + deckId, 'oh-presenter-' + deckId, 'width=1200,height=800'); } catch (e) {} if (!w) $('notes').hidden = false; }
 function next() {
   if (t0 === null) t0 = Date.now();
   var s = shots[cur];

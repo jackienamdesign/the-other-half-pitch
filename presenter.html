@@ -42,8 +42,9 @@ button:hover { background:#252523; }
 <div id="wait"><div><b>Waiting for the deck.</b><br>Open the deck in another window on this computer, then press P there or reload this page.</div></div>
 <script>
 var $ = function (id) { return document.getElementById(id); };
-var chan = new BroadcastChannel('other-half-deck'), st = null;
-function send(cmd) { chan.postMessage({ type: 'cmd', cmd: cmd }); }
+/* Follow one deck only: the one that opened this window (its id is after the #), or else the first deck that answers. */
+var chan = new BroadcastChannel('other-half-deck'), st = null, target = location.hash.slice(1) || null;
+function send(cmd) { var m = { type: 'cmd', cmd: cmd }; if (target) m.to = target; chan.postMessage(m); }
 function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
 /* Each note starts with its time, like "1:12–1:36 · ...". Stage directions sit in [square brackets] and are shown in yellow on their own line. */
 function split(n) { var i = n.indexOf(' · '); return i > -1 ? [n.slice(0, i), n.slice(i + 3)] : ['', n]; }
@@ -57,7 +58,7 @@ function render() {
   $('next').innerHTML = q ? fmt(q[1]).replace(/<i class="dir">[^<]*<\/i>/g, ' ').slice(0, 220) + '…' : 'End of the deck.';
   document.title = (st.cur + 1) + '/' + st.n + ' · The Other Half · Presenter';
 }
-chan.onmessage = function (e) { var d = e.data || {}; if (d.type === 'state') { st = d; render(); } };
+chan.onmessage = function (e) { var d = e.data || {}; if (d.type !== 'state') return; if (!target && d.deck) target = d.deck; if (target && d.deck && d.deck !== target) return; st = d; render(); };
 setInterval(function () {
   var s = st && st.t0 ? Math.floor((Date.now() - st.t0) / 1000) : 0, el = $('time');
   el.textContent = Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2) + ' / 3:00';
