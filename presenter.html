@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Other Half · Presenter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#0c0c0c; --ink:#f4f2ee; --dim:#8a8a85; --line:#262624; --acc:#d97757; --sans:-apple-system, "SF Pro Text", Inter, system-ui, sans-serif; --mono:"IBM Plex Mono", ui-monospace, monospace; }
+* { box-sizing:border-box; }
+html, body { margin:0; height:100%; background:var(--bg); color:var(--ink); font-family:var(--sans); }
+body { display:grid; grid-template-rows:auto 1fr auto auto; gap:0; }
+header { display:flex; align-items:center; gap:24px; padding:20px 32px; border-bottom:1px solid var(--line); font-family:var(--mono); font-size:15px; letter-spacing:.06em; text-transform:uppercase; color:var(--dim); }
+header b { color:var(--ink); font-weight:500; }
+#time { margin-left:auto; font-size:34px; letter-spacing:.02em; color:var(--ink); }
+#time.warn { color:#ffd60a; } #time.over { color:#ff6b5b; }
+#target { color:var(--dim); font-size:15px; }
+.dot { width:12px; height:12px; border-radius:50%; background:var(--acc); display:inline-block; }
+.dot.off { background:#555; }
+main { padding:36px 40px; overflow:auto; }
+#cue { font-family:var(--mono); font-size:16px; color:var(--acc); letter-spacing:.06em; margin:0 0 18px; }
+#notes { margin:0; font-size:clamp(26px, 3.2vw, 44px); line-height:1.35; font-weight:500; letter-spacing:-.01em; }
+#notes .dir { display:block; margin:.5em 0; font-size:.6em; font-weight:400; color:#ffd60a; font-style:normal; }
+#beat { margin-top:22px; font-family:var(--mono); font-size:15px; color:var(--dim); }
+#nextbox { padding:20px 40px 22px; border-top:1px solid var(--line); color:var(--dim); font-size:18px; line-height:1.45; }
+#nextbox span { font-family:var(--mono); font-size:13px; letter-spacing:.08em; text-transform:uppercase; display:block; margin-bottom:6px; }
+footer { display:flex; gap:12px; padding:16px 32px 22px; border-top:1px solid var(--line); }
+button { font:500 16px var(--sans); color:var(--ink); background:#1b1b1a; border:1px solid #333; border-radius:999px; padding:14px 26px; cursor:pointer; }
+button:hover { background:#252523; }
+#b-next { background:var(--acc); border-color:var(--acc); color:#fff; flex:1; max-width:340px; }
+#wait { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; background:var(--bg); font-size:22px; line-height:1.5; color:var(--dim); padding:40px; }
+#wait b { color:var(--ink); }
+#wait[hidden] { display:none; }
+</style>
+</head>
+<body>
+<header><span class="dot off" id="live"></span><span>Slide <b id="num">–</b> / <b id="tot">–</b></span><span id="target"></span><span id="time">0:00</span></header>
+<main><p id="cue"></p><p id="notes"></p><p id="beat"></p></main>
+<div id="nextbox"><span>Next</span><div id="next"></div></div>
+<footer><button id="b-prev">← Back</button><button id="b-next">Next →</button><button id="b-reset">Restart</button></footer>
+<div id="wait"><div><b>Waiting for the deck.</b><br>Open the deck in another window on this computer, then press P there or reload this page.</div></div>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var chan = new BroadcastChannel('other-half-deck'), st = null;
+function send(cmd) { chan.postMessage({ type: 'cmd', cmd: cmd }); }
+function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+/* Each note starts with its time, like "1:12–1:36 · ...". Stage directions sit in [square brackets] and are shown in yellow on their own line. */
+function split(n) { var i = n.indexOf(' · '); return i > -1 ? [n.slice(0, i), n.slice(i + 3)] : ['', n]; }
+function fmt(n) { return esc(n).replace(/\[([^\]]+)\]/g, '<i class="dir">$1</i>'); }
+function render() {
+  if (!st) return; $('wait').hidden = true; $('live').classList.remove('off');
+  var p = split(st.notes[st.cur] || ''), q = st.cur + 1 < st.n ? split(st.notes[st.cur + 1] || '') : null;
+  $('num').textContent = st.cur + 1; $('tot').textContent = st.n; $('cue').textContent = p[0]; 
+  $('notes').innerHTML = fmt(p[1]);
+  $('beat').textContent = st.beats ? (st.step < st.beats ? 'Click once more on this slide (' + st.step + ' of ' + st.beats + ')' : 'All beats shown') : '';
+  $('next').innerHTML = q ? fmt(q[1]).replace(/<i class="dir">[^<]*<\/i>/g, ' ').slice(0, 220) + '…' : 'End of the deck.';
+  document.title = (st.cur + 1) + '/' + st.n + ' · The Other Half · Presenter';
+}
+chan.onmessage = function (e) { var d = e.data || {}; if (d.type === 'state') { st = d; render(); } };
+setInterval(function () {
+  var s = st && st.t0 ? Math.floor((Date.now() - st.t0) / 1000) : 0, el = $('time');
+  el.textContent = Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2) + ' / 3:00';
+  el.className = s >= 180 ? 'over' : s >= 165 ? 'warn' : '';
+}, 250);
+$('b-next').onclick = function () { send('next'); };
+$('b-prev').onclick = function () { send('prev'); };
+$('b-reset').onclick = function () { send('reset'); };
+document.addEventListener('keydown', function (e) {
+  var k = e.key;
+  if (k === 'ArrowRight' || k === ' ' || k === 'PageDown' || k === 'ArrowDown') { e.preventDefault(); send('next'); }
+  else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'ArrowUp') { e.preventDefault(); send('prev'); }
+  else if (k === 'r' || k === 'R') send('reset');
+});
+send('hello');
+</script>
+</body>
+</html>

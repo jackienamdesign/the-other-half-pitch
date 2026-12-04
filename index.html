@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The Other Half: a pose-matching photobooth for MoMA. Pitch film deck.">
+<style>html,body{margin:0;background:#000;}</style>
+<title>The Other Half</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Libre+Franklin:wght@900&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* A film, not slides: every shot is full-bleed footage with one short line of large type. Shots dissolve into each other. Always dark by design. */
+:root { color-scheme: dark; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace; --display:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif; --red:#e4002b; --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Helvetica Neue",Arial,sans-serif; }
+html, body { height:100%; margin:0; }
+body { background:#000; color:#fff; overflow:hidden; }
+#frame { position:fixed; inset:0; padding-left:env(safe-area-inset-left,0px); padding-right:env(safe-area-inset-right,0px); }
+#stage { position:absolute; left:50%; top:50%; width:1920px; height:1080px; transform-origin:0 0; background:#000; overflow:hidden; cursor:pointer; }
+.shot { position:absolute; inset:0; visibility:hidden; background:#000; }
+.shot.active { visibility:visible; z-index:2; animation:shotIn .7s ease both; }
+.shot.leaving { visibility:visible; z-index:1; }
+@keyframes shotIn { from { opacity:0; } to { opacity:1; } }
+@keyframes rise { from { opacity:0; transform:translateY(34px); filter:blur(10px); } to { opacity:1; transform:none; filter:none; } }
+.bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+.bw { filter:grayscale(1) contrast(1.1) brightness(.6); }
+.push { animation:none; } .active .push { animation:push 14s linear forwards; }
+@keyframes push { from { transform:scale(1); } to { transform:scale(1.12); } }
+.card { position:absolute; inset:0; display:grid; place-items:center; padding:0 250px; text-align:center; font:400 60px/1.2 var(--sans); letter-spacing:-.012em; text-transform:lowercase; text-wrap:balance; color:#fff; z-index:5; }
+.active .card:not(.beat) { animation:rise 1s .25s cubic-bezier(.2,.7,.2,1) backwards; }
+.card.scrim { background:rgba(0,0,0,.42); }
+.card.stat { align-content:center; gap:10px; }
+.card.stat b { display:block; font:300 380px/.9 var(--sans); letter-spacing:-.05em; font-variant-numeric:tabular-nums; }
+.card.stat span { display:block; font-size:52px; }
+.card em { font-style:normal; color:#d97757; }
+.card > span { display:block; }
+#shot15 .card { place-items:end center; padding-bottom:170px; }
+.card .nc { font-weight:inherit; text-transform:none; }
+.lockup { position:absolute; left:0; right:0; bottom:58px; z-index:6; display:flex; justify-content:center; align-items:baseline; gap:14px; color:#fff; opacity:.85; }
+.lockup b { font:900 30px/1 var(--display); letter-spacing:-.01em; }
+.lockup i { font:300 22px/1 var(--sans); font-style:normal; opacity:.7; }
+.lockup span { font:500 27px/1 var(--sans); letter-spacing:-.01em; }
+.active .lockup { animation:fadeIn 1s 1.6s backwards; }
+@keyframes fadeIn { from { opacity:0; } }
+.card.beat { opacity:0; transition:opacity .5s; } .card.beat.on { opacity:1; }
+.c1 { transition:opacity .5s; } .beat.on + .c1 { opacity:0; }
+.title { position:absolute; inset:0; display:grid; place-items:center; align-content:center; font:900 190px/1 var(--display); letter-spacing:-.02em; text-transform:uppercase; white-space:nowrap; }
+.title em { font-style:normal; color:var(--red); }
+.tag { position:absolute; left:40px; bottom:34px; max-width:1100px; font:400 17px/1.4 var(--mono); color:#fff; opacity:.6; z-index:6; }
+.mont { position:absolute; inset:0; display:flex; gap:6px; background:#000; }
+.mont img { flex:1; min-width:0; height:100%; object-fit:cover; }
+.mk { position:absolute; inset:0; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:10px; padding:10px; background:#000; }
+.bx { position:relative; overflow:hidden; background:#1b1b1b; }
+.bx video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.bx i { position:absolute; left:18px; bottom:14px; font:400 15px var(--mono); font-style:normal; letter-spacing:.08em; text-transform:uppercase; color:#fff; opacity:.6; }
+.bx.ph { background:repeating-linear-gradient(135deg,#1b1b1b 0 22px,#202020 22px 44px); }
+.bx.code { background:#0d0f0d; }
+.bx.code b { position:absolute; left:18px; top:14px; font:500 15px var(--mono); color:#8a8a85; letter-spacing:.04em; }
+.bx.code pre { position:absolute; left:18px; right:18px; bottom:48px; margin:0; max-height:430px; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end; font:400 17px/1.45 var(--mono); color:#9fe0a8; white-space:pre; text-transform:none; }
+.ld { position:absolute; left:50%; top:50%; width:230px; height:230px; margin:-115px 0 0 -115px; z-index:4; }
+.ld canvas { position:absolute; inset:0; width:100%; height:100%; }
+#shot10 .card { place-items:end center; padding:0 0 64px 420px; color:#111; text-shadow:none; }
+.phone { position:absolute; right:190px; top:50%; width:418px; height:904px; margin-top:-452px; border-radius:58px; background:#0b0b0b; padding:14px; box-sizing:border-box; box-shadow:0 30px 80px rgba(0,0,0,.55), 0 0 0 2px #2a2a2a; z-index:6; }
+.phone video { width:100%; height:100%; object-fit:cover; border-radius:44px; display:block; background:#fff; }
+#shot11 .scrim { position:absolute; inset:0; background:rgba(0,0,0,.38); }
+.scanhand { position:absolute; left:0px; top:43px; width:653px; height:1037px; z-index:5; }
+.active .scanhand { animation:handUp .8s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes handUp { from { transform:translateY(500px); } }
+#shot11 .scan { left:381px; top:587px; width:107px; height:118px; z-index:6; }
+#shot11 .scan .pill { top:-66px; }
+#shot11.active .phone { animation-delay:1.5s; }
+#shot11 .card { padding:0 760px 0 150px; place-items:end center; padding-bottom:90px; }
+.scan { position:absolute; left:395px; top:862px; width:160px; height:150px; opacity:0; z-index:6; }
+.scan.on { opacity:1; }
+.scan .brk { position:absolute; inset:0; width:100%; height:100%; transform:scale(1.7); }
+.scan.on .brk { transform:scale(1); transition:transform .45s cubic-bezier(.2,.8,.2,1); }
+.scan .pill { position:absolute; left:50%; top:-72px; transform:translateX(-50%); white-space:nowrap; padding:10px 20px; border-radius:999px; background:#ffd60a; color:#111; font:500 22px var(--mono); letter-spacing:.02em; opacity:0; }
+.scan.on .pill { opacity:1; transition:opacity .3s .4s; }
+.active .phone { animation:phoneIn .8s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes phoneIn { from { transform:translateY(1100px); } to { transform:none; } }
+.selfie { position:absolute; inset:0; z-index:7; display:grid; place-items:center; background:rgba(0,0,0,.6); opacity:0; transition:opacity .6s; }
+.selfie img { height:940px; width:auto; border-radius:22px; box-shadow:0 30px 90px rgba(0,0,0,.5); transform:translateY(60px) scale(.96); transition:transform .9s cubic-bezier(.2,.8,.2,1); }
+.selfie.on { opacity:1; } .selfie.on img { transform:none; }
+.bub, .typ { position:absolute; margin:0; opacity:0; z-index:2; box-shadow:0 14px 40px rgba(0,0,0,.35); }
+.bub { max-width:440px; padding:22px 30px; border-radius:38px; font:500 36px/1.22 var(--sans); letter-spacing:-.01em; text-align:left; }
+.b1, .t1 { left:1150px; top:330px; background:#d97757; color:#fff; border-bottom-right-radius:10px; }
+.b2, .t2 { right:1150px; top:470px; background:#fff; color:#111; border-bottom-left-radius:10px; }
+.typ { display:flex; gap:9px; padding:26px 30px; border-radius:38px; }
+.typ i { width:14px; height:14px; border-radius:50%; background:currentColor; opacity:.5; animation:typing 1s infinite; }
+.typ i:nth-child(2) { animation-delay:.15s; } .typ i:nth-child(3) { animation-delay:.3s; }
+@keyframes typing { 0%,60%,100% { transform:none; opacity:.35; } 30% { transform:translateY(-7px); opacity:.9; } }
+.selfie.on .t1 { animation:typShow .9s 1.3s both; } .selfie.on .b1 { animation:bubIn .5s 2.2s cubic-bezier(.3,1.4,.5,1) both; transform-origin:100% 100%; }
+.selfie.on .t2 { animation:typShow .9s 3.4s both; } .selfie.on .b2 { animation:bubIn .5s 4.3s cubic-bezier(.3,1.4,.5,1) both; transform-origin:0 100%; }
+@keyframes typShow { 0% { opacity:0; transform:scale(.6); } 15%,85% { opacity:1; transform:none; } 100% { opacity:0; } }
+@keyframes bubIn { from { opacity:0; transform:scale(.5) translateY(20px); } to { opacity:1; transform:none; } }
+.selfie.on ~ .card { opacity:0; transition:opacity .4s; }
+#shot12 .card { place-items:end center; padding-bottom:70px; font-size:52px; background:linear-gradient(transparent 62%, rgba(0,0,0,.62)); }
+#shot13 .card { place-items:end center; padding-bottom:372px; }
+.shot.light { background:#ecebe9; }
+.mark { position:absolute; inset:0; margin:0; display:grid; place-content:center; font:900 210px/.9 var(--display); letter-spacing:-.035em; color:#111; text-transform:none; white-space:nowrap; }
+.mark span { display:block; } .mark .ds { width:.19em; height:.19em; margin-left:.035em; }
+.tests { position:absolute; left:0; right:0; top:0; padding:10px; display:flex; flex-direction:column; gap:10px; background:#000; }
+.tests .row { display:flex; gap:10px; }
+.tests .r1 { height:300px; } .tests .r2 { height:560px; }
+.tests figure { position:relative; margin:0; min-width:0; overflow:hidden; background:#111; }
+.tests img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+.tests figcaption { position:absolute; left:16px; bottom:12px; padding:4px 8px; background:rgba(0,0,0,.72); font:400 15px var(--mono); letter-spacing:.08em; text-transform:uppercase; color:#fff; }
+#shotTest .card { top:auto; height:200px; font-size:52px; }
+.active .mark span { animation:markIn 1s cubic-bezier(.2,.7,.2,1) backwards; }
+@keyframes markIn { from { opacity:0; transform:translateY(34px); filter:blur(10px); } }
+/* One orange circle travels through the whole film. It lands on the .ds placeholder of the active shot (the full stop of its line), or on the spot given in data-dot. */
+.ds { display:inline-block; width:.24em; height:.24em; margin-left:.12em; vertical-align:baseline; }
+.ds.blk { display:block; width:30px; height:30px; margin:46px auto 0; }
+#dot { position:absolute; left:945px; top:525px; width:30px; height:30px; box-sizing:border-box; border-radius:50%; background:#d97757; border:0 solid #d97757; z-index:15; pointer-events:none; transition:left .9s cubic-bezier(.6,0,.2,1), top .9s cubic-bezier(.6,0,.2,1), width .9s cubic-bezier(.6,0,.2,1), height .9s cubic-bezier(.6,0,.2,1), background-color .5s, border-width .5s, transform .15s; }
+#dot.ptr { transition-duration:.6s, .6s, .6s, .6s, .5s, .5s, .15s; opacity:.92; box-shadow:0 0 0 6px rgba(217,119,87,.25); }
+#dot.tap { transform:scale(.6); }
+#mini { position:absolute; left:34px; top:974px; width:72px; height:72px; z-index:15; pointer-events:none; opacity:0; transform:scale(.3); transition:opacity .4s, transform .5s cubic-bezier(.2,.8,.2,1); }
+#mini.on { opacity:1; transform:none; transition-delay:.55s; }
+#dot.free { transition:background-color .5s, border-width .5s; }
+#dot.trk { transition-duration:.05s, .05s, .3s, .3s, .5s, .5s, .15s; }
+#field { position:absolute; inset:0; width:100%; height:100%; z-index:12; pointer-events:none; }
+#dot.ring { background:transparent; border-width:6px; }
+.three { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:70px; color:#111; }
+.three .kick { margin:0; font:400 30px var(--sans); letter-spacing:-.005em; text-transform:lowercase; color:#8a8a85; }
+.pairs { display:flex; gap:120px; }
+.pair { width:420px; text-align:center; }
+.halves { position:relative; width:240px; height:240px; margin:0 auto; }
+.orb { position:absolute; inset:0; border-radius:50%; background:#d97757; opacity:0; transform:translateX(var(--off)); }
+.s0 .orb { opacity:1; }
+.s1 .orb { transform:none; transition:transform .9s cubic-bezier(.6,0,.2,1); }
+.hl { position:absolute; left:0; top:0; width:120px; height:240px; border-radius:120px 0 0 120px; background:#111; opacity:0; transform:translateX(-170px); }
+.pair.on .hl { opacity:1; transform:none; transition:transform .8s cubic-bezier(.2,.9,.25,1), opacity .4s; }
+.pair p { margin:44px 0 0; font:400 40px/1.1 var(--sans); letter-spacing:-.012em; text-transform:lowercase; }
+.pair p small { display:block; margin-bottom:10px; font:500 20px var(--mono); letter-spacing:.1em; color:#8a8a85; }
+.one .ds { margin-left:.1em; }
+.three .one { margin:0; font:400 84px/1 var(--sans); letter-spacing:-.02em; text-transform:lowercase; }
+.active .three .kick { animation:rise .8s .2s backwards; }
+.pair p { opacity:0; transform:translateY(24px); }
+.pair.on p { opacity:1; transform:none; transition:opacity .6s .45s, transform .6s .45s; }
+.three .one { opacity:0; transform:translateY(30px); }
+.three.fin .one { opacity:1; transform:none; transition:opacity .8s, transform .8s; }
+#dot.gone { opacity:0 !important; }
+.type { position:absolute; inset:0; display:grid; place-items:center; align-content:center; gap:6px; text-align:center; font:400 80px/1.2 var(--sans); letter-spacing:-.015em; text-transform:lowercase; color:#fff; }
+.type span { display:block; } .type em { font-style:normal; color:#d97757; }
+.active .type span { animation:rise 1s .3s cubic-bezier(.2,.7,.2,1) backwards; }
+.active .type span + span { animation-delay:1.5s; }
+#grain { position:absolute; inset:0; z-index:20; pointer-events:none; opacity:.07; mix-blend-mode:overlay; }
+#bar { position:fixed; right:max(12px,env(safe-area-inset-right,0px)); bottom:calc(10px + env(safe-area-inset-bottom,0px)); display:flex; gap:6px; align-items:center; z-index:100; opacity:.35; transition:opacity .2s; font:500 12px var(--mono); }
+#bar:hover, #bar:focus-within { opacity:1; }
+#bar button { font:inherit; color:#ddd; background:#161616; border:1px solid #333; padding:6px 10px; cursor:pointer; }
+#bar button:focus-visible { outline:2px solid #fff; }
+#count { color:#aaa; padding:0 6px; font-variant-numeric:tabular-nums; }
+#notes { position:fixed; left:max(16px,env(safe-area-inset-left,0px)); right:max(16px,env(safe-area-inset-right,0px)); bottom:52px; max-width:900px; background:rgba(12,12,12,.94); border:1px solid #333; padding:14px 16px; font:400 15px/1.5 var(--mono); color:#eee; z-index:99; }
+#notes b { display:block; color:#999; font-weight:500; margin-bottom:4px; letter-spacing:.08em; }
+#timer { position:fixed; left:max(16px,env(safe-area-inset-left,0px)); top:12px; font:500 15px var(--mono); color:#ddd; z-index:99; font-variant-numeric:tabular-nums; text-shadow:0 1px 4px #000; }
+</style>
+
+<div id="frame"><div id="stage">
+<section class="shot" id="shot1" data-n="1" data-beats="1" data-notes="0:00–0:08 · Say nothing for the first card. [Click.] “Every day we pass thousands of people. We almost never stop.”"><video class="bg bw" src="crowd-clip.mp4" muted loop playsinline preload="auto"></video><div class="card beat" data-beat="1"><span>How many connections have we missed?<i class="ds blk" style="visibility:hidden"></i></span></div><div class="card c1"><span>How many people have we passed?<i class="ds blk"></i></span></div></section>
+<section class="shot" id="shot2" data-n="2" data-notes="0:08–0:17 · “By MoMA’s own survey, 58% of this lobby is here for the first time. The question staff hear most: where do I start?”"><svg class="bg bw" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="180" fill="#262626"/><g stroke="#4a4a48" stroke-width="2"><line x1="20" y1="0" x2="20" y2="120"/><line x1="70" y1="0" x2="70" y2="120"/><line x1="120" y1="0" x2="120" y2="120"/><line x1="170" y1="0" x2="170" y2="120"/><line x1="220" y1="0" x2="220" y2="120"/><line x1="270" y1="0" x2="270" y2="120"/><line x1="0" y1="120" x2="320" y2="120"/></g><rect y="0" width="320" height="120" fill="#6d6d69" opacity=".35"/><g filter="url(#bl)"><circle cx="30" cy="79.9" r="9.9" fill="#3c3c3c"/><rect x="13.5" y="92.0" width="33.0" height="88.0" rx="9.9" fill="#3c3c3c"/></g><g filter="url(#bl)"><circle cx="70" cy="98.1" r="8.1" fill="#0c0c0c"/><rect x="56.5" y="108.0" width="27.0" height="72.0" rx="8.1" fill="#0c0c0c"/></g><g filter="url(#bl)"><circle cx="120" cy="61.7" r="11.7" fill="#0c0c0c"/><rect x="100.5" y="76.0" width="39.0" height="104.0" rx="11.7" fill="#0c0c0c"/></g><g filter="url(#bl)"><circle cx="165" cy="89.0" r="9.0" fill="#3c3c3c"/><rect x="150.0" y="100.0" width="30.0" height="80.0" rx="9.0" fill="#3c3c3c"/></g><g filter="url(#bl)"><circle cx="215" cy="70.8" r="10.799999999999999" fill="#0c0c0c"/><rect x="197.0" y="84.0" width="36.0" height="96.0" rx="10.799999999999999" fill="#0c0c0c"/></g><g filter="url(#bl)"><circle cx="260" cy="93.55" r="8.549999999999999" fill="#0c0c0c"/><rect x="245.75" y="104.0" width="28.5" height="76.0" rx="8.549999999999999" fill="#0c0c0c"/></g><g filter="url(#bl)"><circle cx="300" cy="66.25" r="11.25" fill="#3c3c3c"/><rect x="281.25" y="80.0" width="37.5" height="100.0" rx="11.25" fill="#3c3c3c"/></g></svg><div class="card stat"><b id="pct">58%</b><span>are here for the first time<i class="ds"></i></span></div><div class="tag">Stand-in sketch · MoMA’s lobby, shot the same way: slow shutter, people streaming past the desk.</div></section>
+<section class="shot" id="shot3" data-n="3" data-notes="0:17–0:28 · “Eight in ten visitors make it to the fifth floor. Fewer than two in ten find the first-floor galleries. We miss each other, and we miss the art.”"><svg class="bg bw" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="180" fill="#262626"/><rect width="320" height="125" fill="#5a5a56"/><rect x="40" y="30" width="60" height="70" fill="#8a8a86" stroke="#111" stroke-width="3"/><rect x="130" y="25" width="70" height="80" fill="#12507a" stroke="#111" stroke-width="3"/><circle cx="161.5" cy="69.0" r="19.6" fill="#e2a23a"/><rect x="235" y="35" width="50" height="60" fill="#8a8a86" stroke="#111" stroke-width="3"/><g filter="url(#bl)"><circle cx="60" cy="70.8" r="10.799999999999999" fill="#3c3c3c"/><rect x="42.0" y="84.0" width="36.0" height="96.0" rx="10.799999999999999" fill="#3c3c3c"/></g><g filter="url(#bl)"><circle cx="150" cy="57.15" r="12.15" fill="#0c0c0c"/><rect x="129.75" y="72.0" width="40.5" height="108.0" rx="12.15" fill="#0c0c0c"/></g><g filter="url(#bl)"><circle cx="250" cy="75.35" r="10.35" fill="#0c0c0c"/><rect x="232.75" y="88.0" width="34.5" height="92.0" rx="10.35" fill="#0c0c0c"/></g><g filter="url(#bl)"><circle cx="300" cy="63.519999999999996" r="11.52" fill="#3c3c3c"/><rect x="280.8" y="77.6" width="38.4" height="102.4" rx="11.52" fill="#3c3c3c"/></g></svg><div class="card"><span>We pass the art, too<i class="ds"></i></span></div><div class="tag">Stand-in sketch · A gallery. People drift past a painting without stopping. The painting is the only thing in focus.</div></section>
+<section class="shot" id="shot4" data-n="4" data-notes="0:28–0:35 · “But some people stop. They see a painting, and they copy it with their whole body.”"><div class="mont" id="mont"></div><div class="card scrim"><span>But some people stop and pose<i class="ds"></i></span></div><div class="tag">Illustrative images, AI generated</div></section>
+<section class="shot" id="shot5" data-n="5" data-notes="0:35–0:44 · “That’s a connection. Your body understands a painting differently once it holds its shape. So we built a place for that.”"><img class="bg push" alt="" src="stack/03.jpg" style="object-position:50% 35%"><div class="card scrim"><span>What if the museum answered back?<i class="ds blk load"></i></span></div></section>
+<section class="shot light" id="shot6" data-n="6" data-notes="0:44–0:47 · “This is The Other Half.”"><h1 class="mark"><span>The<br>Other Half<i class="ds"></i></span></h1></section>
+<section class="shot light" id="shotThree" data-notes="0:47–0:58 · The orange circle grows, splits into three, and each one gains its other half. Name each as it joins. “It makes three connections. You and one artwork. You and the artist. You and a stranger who stood the same way. All from one pose.”"><div class="three"><p class="kick">Three connections</p><div class="pairs"><div class="pair"><div class="halves"><span class="orb" style="--off:540px"></span><span class="hl"></span></div><p>You + one artwork</p></div><div class="pair"><div class="halves"><span class="orb" style="--off:0px"></span><span class="hl"></span></div><p>You + the artist</p></div><div class="pair"><div class="halves"><span class="orb" style="--off:-540px"></span><span class="hl"></span></div><p>You + a stranger</p></div></div><p class="one">One pose<i class="ds"></i></p></div></section>
+<section class="shot" id="shotLobby" data-dot="70,1010,22" data-notes="0:58–1:01 · “It’s a photobooth for MoMA’s lobby.”"><img class="bg push" src="booth-lobby.jpg" alt="The Other Half photobooth standing in MoMA’s lobby, with visitors walking past"></section>
+<section class="shot light" id="shotBooth" data-dot="70,1010,22" data-notes="1:01–1:07 · “We designed it, 3D printed it, and it’s here on stage with us.”"><video class="bg" src="booth-view.mp4" muted loop playsinline preload="auto" aria-label="The Other Half photobooth, turning to show front and side"></video></section>
+<section class="shot light" id="shotInside" data-dot="70,1010,22" data-notes="1:07–1:12 · “You walk up to it, and it asks you for just one thing.” [No click here. This slide moves into the demo by itself after 5 seconds.]"><video class="bg" src="booth-inside-4.mp4" muted playsinline preload="auto" aria-label="Moving into the booth towards its screen, which shows The Other Half start page"></video></section>
+<section class="shot light" id="shotDemo" data-dot="70,1010,22" data-notes="1:12–1:36 · [Booth: tap Start, then Demo. This is running live on the booth; the screen shows the same thing.] “You strike a pose. Claude reads the shape of your body and finds the work on view that holds it. Here, a raised arm became a ladder climbing into a red sky. No lookup table makes that match. It’s Claude’s judgment. Then you get your receipt: half the artwork, half you, and where to find it.” [The real receipt prints on stage. Tear it off when the hand on screen does.]"><video class="bg" src="booth-demo-v5.mp4" muted playsinline preload="auto" aria-label="Screen recording of one run on the booth: start, strike a pose, finding your other half, then the Forrest Bess match while the receipt prints"></video></section>
+<section class="shot" id="shot10" data-dot="70,1010,22" data-n="10" data-notes="1:36–1:47 · [Filmed at MoMA: the walk to Gallery 407 plays as a time-lapse, about 10 seconds.] “Now you have somewhere to start. Not the whole museum. One work, the one your body already knows.” Let it land on the receipt beside the painting."><video class="bg" src="walk-to-art.mp4" muted playsinline preload="auto" aria-label="Filmed at MoMA: the printed receipt held up, a time-lapse walk through the fourth floor galleries, then the receipt held up beside Forrest Bess, Untitled, 1957"></video></section>
+<section class="shot" id="shot11" data-dot="435,646,190,ring" data-n="11" data-notes="1:47–2:04 · “Scan it, and your half opens on your phone.” [Wait for the phone.] “It walks you to the work, and you take a photo with the art. Then your pose twin finds you. You swap codes, and the two halves join.”"><img class="bg" alt="" src="phone-bg.jpg"><div class="scrim"></div><img class="scanhand" alt="A hand holds the printed receipt up to be scanned" src="scan-hand.png"><div class="scan beat" aria-hidden="true"><svg class="brk" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M2 26V2h24M74 2h24v24M98 74v24H74M26 98H2V74" fill="none" stroke="#ffd60a" stroke-width="5" vector-effect="non-scaling-stroke"/></svg><span class="pill">Open your half ›</span></div><div class="phone"><video src="phone-app.mp4" data-delay="1.6" muted loop playsinline preload="auto" aria-label="Recording of The Other Half phone web app: your half, the whole work, then swapping codes with your pose twin"></video></div></section>
+<section class="shot" id="shot12" data-beats="1" data-dot-beat="70,1010,22" data-n="12" data-notes="2:04–2:17 · “A stranger who stood exactly the way you did. Two people, one pose, one painting.” [Click. The selfie comes up and the two messages pop in by themselves.] “A connection neither of you came here for. And meeting is always your choice.”"><img class="bg" alt="Two people strike the same pose, arms raised in an arc, on either side of Forrest Bess, Untitled, 1957, at MoMA" src="pair-pose.jpg" style="object-position:50% 45%"><div class="selfie beat" data-beat="1"><img alt="The two pose twins take a selfie together in front of the painting, one holding the printed receipt" src="pair-selfie.jpg"><span class="typ t1"><i></i><i></i><i></i></span><p class="bub b1">It was so nice to meet you! Let’s get coffee</p><span class="typ t2"><i></i><i></i><i></i></span><p class="bub b2">Yes! I would love to</p></div><div class="card"><span>Someone posed the exact same way<i class="ds"></i></span></div></section>
+<section class="shot" id="shot13" data-dot="960,540,0" data-n="13" data-notes="2:17–2:26 · “We built it in three days with Claude. It shaped the idea with us, and it’s the matchmaker inside the booth.”"><div class="mk"><div class="bx"><video src="print-timelapse.mp4" muted loop playsinline preload="auto"></video><i>kiosk · 3d print</i></div><div class="bx"><video src="working-timelapse.mp4" muted loop playsinline preload="auto"></video><i>jackie + minami · building</i></div><div class="bx"><video src="solder-timelapse.mp4" muted loop playsinline preload="auto"></video><i>soldering · timelapse</i></div><div class="bx code"><b id="codef"></b><pre id="code"></pre><i>arduino + web</i></div><div class="ld" aria-hidden="true"><canvas id="ldc" width="460" height="460"></canvas></div></div></section>
+<section class="shot" id="shotTest" data-n="14" data-notes="2:26–2:35 · “In 48 hours we tested it with more than fifteen people, at ITP and at MoMA, and changed what didn’t work.”"><div class="tests"><div class="row r1"><figure style="flex:1.5"><img src="test-landing.jpg" alt="A tester reads The Other Half landing page"><figcaption>round 1 · at itp</figcaption></figure><figure style="flex:1.78"><img src="test-pose.jpg" alt="Pose tracking drawn over a tester on the Strike a pose screen"></figure><figure style="flex:1.5"><img src="test-waiting.jpg" alt="A tester waits beside the laptop while the team watches"></figure><figure style="flex:1.5"><img src="test-finding.jpg" alt="A tester watches the Finding your other half screen"></figure></div><div class="row r2"><figure style="flex:2.12"><img src="test-retake.jpg" alt="Two visitors pose in the museum on the Keep this one? screen"><figcaption>round 2 · at <span style="text-transform:none">MoMA</span></figcaption></figure><figure style="flex:1.25"><img src="test-match.jpg" alt="Two testers matched with Paul Cadmus, Plate 3 from Ballet Positions"></figure></div></div><div class="card"><span>Tested with 15+ people in 48 hours<i class="ds"></i></span></div></section>
+<section class="shot" id="shot14" data-n="14" data-notes="2:35–2:43 · “For MoMA, it’s a reason to return, to wander past the fifth floor, and to meet someone new.”"><div class="type"><span>A reason to come back.</span><span><em>With someone</em><i class="ds"></i></span></div></section>
+<section class="shot" id="shot15" data-n="15" data-notes="2:43–2:52 · Hold up the printed receipt. “Somewhere at MoMA, a painting is holding your pose. Let’s make a new connection.” [8 seconds of spare time to 3:00.]"><video class="bg" src="end-walk.mp4" muted playsinline preload="auto" aria-label="Filmed at MoMA in black and white: a slow walk through the fourth floor that ends at Forrest Bess, Untitled, 1957, as its colour returns"></video><div class="card"><span>Somewhere at <b class="nc">MoMA</b>,<br>a painting is holding your pose<i class="ds"></i></span></div><div class="lockup" aria-label="MoMA x Anthropic"><b>MoMA</b><i>&times;</i><span>Anthropic</span></div></section>
+
+<canvas id="field" width="1920" height="1080" aria-hidden="true"></canvas>
+<div id="dot" aria-hidden="true"></div>
+<canvas id="mini" width="144" height="144" aria-hidden="true"></canvas>
+<svg id="grain" aria-hidden="true"><filter id="gn"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#gn)"/></svg>
+</div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="bl" x="-30%" width="160%"><feGaussianBlur stdDeviation="5 1.2"/></filter></svg>
+<div id="timer" hidden>0:00 / 3:00</div>
+<div id="notes" hidden></div>
+<div id="bar"><span id="count"></span><button id="b-prev" aria-label="Previous shot">←</button><button id="b-next" aria-label="Next shot">→</button><button id="b-notes">Notes</button><button id="b-timer">Timer</button><button id="b-full">Full</button><button id="b-pres">Presenter</button></div>
+
+<script>
+/* ---- SWAP FOOTAGE HERE: put a file name (video or image, published beside this page) against a shot number to replace its stand-in. ---- */
+var FOOTAGE = { 2:'lobby-clip-2.mp4', 3:'gallery-clip.mp4', 7:'', 8:'', 9:'', 10:'', 11:'', 12:'', 13:'', 14:'' };
+var STACK = ["stack/01.jpg", "stack/02.jpg", "stack/03.jpg", "stack/04.jpg", "stack/05.jpg", "stack/06.jpg", "stack/07.jpg", "stack/08.jpg", "stack/09.jpg", "stack/10.jpg", "stack/11.jpg", "stack/12.jpg"];
+var CODE = [["other_half_printer_wifi.ino", "void cmd(uint8_t a, uint8_t b)            { printer.write(a); printer.write(b); }\nvoid cmd(uint8_t a, uint8_t b, uint8_t c) { printer.write(a); printer.write(b); printer.write(c); }\n\nvoid resetPrinter()      { cmd(0x1B, 0x40); delay(50); cmd(0x1C, 0x2E); } // ESC @, then FS . turns off Chinese text mode\nvoid align(uint8_t n)    { cmd(0x1B, 0x61, n); }                   // 0 left, 1 center, 2 right\nvoid bold(bool on)       { cmd(0x1B, 0x45, on ? 1 : 0); }          // ESC E\nvoid inverse(bool on)    { cmd(0x1D, 0x42, on ? 1 : 0); }          // GS B\nvoid textSize(uint8_t w, uint8_t h) { cmd(0x1D, 0x21, ((w - 1) << 4) | (h - 1)); } // GS ! (1..8)\nvoid feed(uint8_t lines) { cmd(0x1B, 0x64, lines); }               // ESC d\nvoid dashes()            { printer.println(F(\"--------------------------------\")); }\n\n0x2c, 0x78, 0x31, 0x3d, 0x30, 0x2c, 0x79, 0x31, 0x3d, 0x30, 0x2c, 0x6e, 0x3d, 0x30, 0x3b, 0x0a, 0x20, 0x20, 0x66, 0x6f,\n0x72, 0x28, 0x6c, 0x65, 0x74, 0x20, 0x69, 0x3d, 0x30, 0x3b, 0x69, 0x3c, 0x77, 0x2a, 0x68, 0x3b, 0x69, 0x2b, 0x2b, 0x29,\n0x7b, 0x63, 0x6f, 0x6e, 0x73, 0x74, 0x20, 0x6f, 0x6e, 0x3d, 0x72, 0x2e, 0x64, 0x61, 0x74, 0x61, 0x5b, 0x69, 0x5d, 0x3e,\n0x31, 0x32, 0x37, 0x3b, 0x69, 0x64, 0x2e, 0x64, 0x61, 0x74, 0x61, 0x5b, 0x69, 0x2a, 0x34, 0x2b, 0x33, 0x5d, 0x3d, 0x6f,\n0x6e, 0x3f, 0x32, 0x35, 0x35, 0x3a, 0x30, 0x3b, 0x69, 0x66, 0x28, 0x6f, 0x6e, 0x29, 0x7b, 0x6e, 0x2b, 0x2b, 0x3b, 0x63,\n0x6f, 0x6e, 0x73, 0x74, 0x20, 0x78, 0x3d, 0x69, 0x25, 0x77, 0x2c, 0x79, 0x3d, 0x28, 0x69, 0x2f, 0x77, 0x29, 0x7c, 0x30,\n0x3b, 0x69, 0x66, 0x28, 0x78, 0x3c, 0x78, 0x30, 0x29, 0x78, 0x30, 0x3d, 0x78, 0x3b, 0x69, 0x66, 0x28, 0x78, 0x3e, 0x78,\n0x31, 0x29, 0x78, 0x31, 0x3d, 0x78, 0x3b, 0x69, 0x66, 0x28, 0x79, 0x3c, 0x79, 0x30, 0x29, 0x79, 0x30, 0x3d, 0x79, 0x3b,\n0x69, 0x66, 0x28, 0x79, 0x3e, 0x79, 0x31, 0x29, 0x79, 0x31, 0x3d, 0x79, 0x3b, 0x7d, 0x7d, 0x0a, 0x20, 0x20, 0x69, 0x66,\n0x28, 0x6e, 0x3c, 0x77, 0x2a, 0x68, 0x2a, 0x2e, 0x30, 0x32, 0x29, 0x74, 0x68, 0x72, 0x6f, 0x77, 0x20, 0x6e, 0x65, 0x77,\n\n0x20, 0x72, 0x65, 0x63, 0x65, 0x69, 0x70, 0x74, 0x20, 0x64, 0x72, 0x61, 0x77, 0x69, 0x6e, 0x67, 0x20, 0x2d, 0x2d, 0x2d,\n0x2d, 0x2d, 0x2d, 0x2d, 0x2d, 0x2d, 0x2d, 0x0a, 0x66, 0x75, 0x6e, 0x63, 0x74, 0x69, 0x6f, 0x6e, 0x20, 0x77, 0x72, 0x61,\n0x70, 0x28, 0x67, 0x2c, 0x74, 0x65, 0x78, 0x74, 0x2c, 0x78, 0x2c, 0x79, 0x2c, 0x6d, 0x61, 0x78, 0x57, 0x2c, 0x6c, 0x68,\n0x29, 0x7b, 0x63, 0x6f, 0x6e, 0x73, 0x74, 0x20, 0x77, 0x6f, 0x72, 0x64, 0x73, 0x3d, 0x53, 0x74, 0x72, 0x69, 0x6e, 0x67,\n0x28, 0x74, 0x65, 0x78, 0x74, 0x29, 0x2e, 0x73, 0x70, 0x6c, 0x69, 0x74, 0x28, 0x27, 0x20, 0x27, 0x29, 0x3b, 0x6c, 0x65,\n0x74, 0x20, 0x6c, 0x69, 0x6e, 0x65, 0x3d, 0x27, 0x27, 0x2c, 0x6f, 0x75, 0x74, 0x3d, 0x5b, 0x5d, 0x3b, 0x77, 0x6f, 0x72,\n0x64, 0x73, 0x2e, 0x66, 0x6f, 0x72, 0x45, 0x61, 0x63, 0x68, 0x28, 0x77, 0x3d, 0x3e, 0x7b, 0x63, 0x6f, 0x6e, 0x73, 0x74,\n0x20, 0x74, 0x3d, 0x6c, 0x69, 0x6e, 0x65, 0x3f, 0x6c, 0x69, 0x6e, 0x65, 0x2b, 0x27, 0x20, 0x27, 0x2b, 0x77, 0x3a, 0x77,\n0x3b, 0x69, 0x66, 0x28, 0x67, 0x2e, 0x6d, 0x65, 0x61, 0x73, 0x75, 0x72, 0x65, 0x54, 0x65, 0x78, 0x74, 0x28, 0x74, 0x29,\n0x2e, 0x77, 0x69, 0x64, 0x74, 0x68, 0x3e, 0x6d, 0x61, 0x78, 0x57, 0x26, 0x26, 0x6c, 0x69, 0x6e, 0x65, 0x29, 0x7b, 0x6f,\n0x75, 0x74, 0x2e, 0x70, 0x75, 0x73, 0x68, 0x28, 0x6c, 0x69, 0x6e, 0x65, 0x29, 0x3b, 0x6c, 0x69, 0x6e, 0x65, 0x3d, 0x77,\n0x3b, 0x7d, 0x65, 0x6c, 0x73, 0x65, 0x20, 0x6c, 0x69, 0x6e, 0x65, 0x3d, 0x74, 0x3b, 0x7d, 0x29, 0x3b, 0x69, 0x66, 0x28,\n0x6c, 0x69, 0x6e, 0x65, 0x29, 0x6f, 0x75, 0x74, 0x2e, 0x70, 0x75, 0x73, 0x68, 0x28, 0x6c, 0x69, 0x6e, 0x65, 0x29, 0x3b,\n0x6f, 0x75, 0x74, 0x2e, 0x66, 0x6f, 0x72, 0x45, 0x61, 0x63, 0x68, 0x28, 0x28, 0x6c, 0x2c, 0x69, 0x29, 0x3d, 0x3e, 0x67,\n0x2e, 0x66, 0x69, 0x6c, 0x6c, 0x54, 0x65, 0x78, 0x74, 0x28, 0x6c, 0x2c, 0x78, 0x2c, 0x79, 0x2b, 0x69, 0x2a, 0x6c, 0x68,\n0x29, 0x29, 0x3b, 0x72, 0x65, 0x74, 0x75, 0x72, 0x6e, 0x20, 0x79, 0x2b, 0x6f, 0x75, 0x74, 0x2e, 0x6c, 0x65, 0x6e, 0x67,\n0x74, 0x68, 0x2a, 0x6c, 0x68, 0x3b, 0x7d, 0x0a, 0x66, 0x75, 0x6e, 0x63, 0x74, 0x69, 0x6f, 0x6e, 0x20, 0x64, 0x61, 0x73,\n0x68, 0x65, 0x73, 0x28, 0x67, 0x2c, 0x79, 0x29, 0x7b, 0x67, 0x2e, 0x66, 0x69, 0x6c, 0x6c, 0x53, 0x74, 0x79, 0x6c, 0x65,\n0x3d, 0x27, 0x23, 0x30, 0x30, 0x30, 0x27, 0x3b, 0x66, 0x6f, 0x72, 0x28, 0x6c, 0x65, 0x74, 0x20, 0x78, 0x3d, 0x30, 0x3b,"], ["send_to_printer.js", "// Floyd\u2013Steinberg dither to 1-bit, then pack 8 pixels per byte (1 = black).\nfunction canvasToPrinterBytes(canvas) {\n  const w = canvas.width, h = canvas.height;\n  if (w !== 384) throw new Error(\"Canvas must be 384 px wide (it is \" + w + \").\");\n  const px = canvas.getContext(\"2d\").getImageData(0, 0, w, h).data;\n\n  const lum = new Float32Array(w * h);\n  for (let i = 0; i < w * h; i++) {\n    const a = px[i * 4 + 3] / 255; // transparent pixels count as white paper\n    const l = 0.299 * px[i * 4] + 0.587 * px[i * 4 + 1] + 0.114 * px[i * 4 + 2];\n    lum[i] = l * a + 255 * (1 - a);\n  }\n  for (let y = 0; y < h; y++) {\n    for (let x = 0; x < w; x++) {\n      const i = y * w + x, old = lum[i], val = old < 128 ? 0 : 255, err = old - val;\n      lum[i] = val;\n      if (x + 1 < w) lum[i + 1] += err * 7 / 16;\n      if (y + 1 < h) {\n        if (x > 0) lum[i + w - 1] += err * 3 / 16;\n        lum[i + w] += err * 5 / 16;\n        if (x + 1 < w) lum[i + w + 1] += err / 16;\n      }\n    }\n  }\n\n  const bytes = new Uint8Array((w / 8) * h);\n  for (let y = 0; y < h; y++) {\n    for (let x = 0; x < w; x++) {\n      if (lum[y * w + x] === 0) bytes[y * (w / 8) + (x >> 3)] |= 0x80 >> (x & 7);\n    }\n  }\n  return bytes;\n}\n\nfunction toBase64(bytes) {\n  let s = \"\";\n  for (let i = 0; i < bytes.length; i += 0x8000) {\n    s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));\n  }\n  return btoa(s);\n}"]];
+
+var $ = function (id) { return document.getElementById(id); };
+var shots = [].slice.call(document.querySelectorAll('.shot')), cur = 0, step = 0, t0 = null, montT = null;
+Object.keys(FOOTAGE).forEach(function (n) {
+  var f = FOOTAGE[n], el = $('shot' + n); if (!f || !el) return;
+  var old = el.querySelector('.bg'), tag = el.querySelector('.tag'), m;
+  if (/\.(mp4|webm|mov)$/i.test(f)) { m = document.createElement('video'); m.muted = true; m.loop = true; m.playsInline = true; m.preload = 'auto'; }
+  else { m = document.createElement('img'); m.alt = ''; }
+  m.className = 'bg' + (n <= 3 ? ' bw' : ''); m.src = f;
+  if (old) old.replaceWith(m); else el.prepend(m);
+  if (tag) tag.remove();
+});
+/* Load every montage photo once, up front, so each swap is a clean cut with no blank frame while a photo loads. */
+var PRE = STACK.map(function (src) { var im = new Image(); im.alt = ''; im.decoding = 'sync'; im.src = src; if (im.decode) im.decode().catch(function () {}); return im; });
+function montage(on) {
+  clearInterval(montT); if (!on) return;
+  var m = $('mont'), i = 0;
+  function draw() { var set = []; for (var k = 0; k < 4; k++) set.push(PRE[(i + k) % PRE.length]); m.replaceChildren.apply(m, set); i = (i + 4) % PRE.length; }
+  draw(); montT = setInterval(draw, 900);
+}
+function placeDot(spec) {
+  var d = $('dot'), s = shots[cur], x, y, w, ring = false, el = s.querySelector('.ds:not([style])');
+  spec = spec || s.dataset.dot;
+  var rest = !!spec && spec.indexOf('70,1010') === 0, m = $('mini'), load = !spec && el && el.classList.contains('load');
+  m.classList.toggle('on', rest || load); if (rest) m.style.left = m.style.top = '';
+  if (rest) { w = 0; x = 70; y = 1010; }
+  else if (load) { /* here the full stop is the loading mark itself: the circle lands, then turns into the four meeting dots */
+    w = el.offsetWidth; x = 0; y = 0; for (var e0 = el; e0 && e0.id !== 'stage'; e0 = e0.offsetParent) { x += e0.offsetLeft; y += e0.offsetTop; }
+    m.style.left = (x + w / 2 - 36) + 'px'; m.style.top = (y + w / 2 - 36) + 'px'; x += w / 2; y += w / 2; w = 0; }
+  else if (spec) { var a = spec.split(','); w = +a[2]; x = +a[0] - w / 2; y = +a[1] - w / 2; ring = a[3] === 'ring'; }
+  else if (el) { w = el.offsetWidth; x = 0; y = 0; for (var e = el; e && e.id !== 'stage'; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } }
+  else { w = 0; x = 960; y = 540; }
+  d.classList.toggle('ring', ring); d.style.left = x + 'px'; d.style.top = y + 'px'; d.style.width = d.style.height = w + 'px';
+}
+/* Slide 12: the circle is the pointer. It glides to each tap in the phone recording just before it happens. Times are seconds into phone-app.mp4; x, y are in the app's 390-wide layout. */
+var TAPS = [[2.7,195,746],[3.95,195,594],[5.9,195,784],[8.3,96,668],[9.3,281,666]], ptRAF = null;
+function pointer(on) {
+  cancelAnimationFrame(ptRAF); var d = $('dot'); d.classList.remove('ptr', 'tap'); if (!on) return;
+  var v = shots[cur].querySelector('.phone video'), lastK = -2; d.classList.add('ptr');
+  (function f() {
+    var t = v.currentTime, k = -1, i; for (i = 0; i < TAPS.length; i++) if (t > TAPS[i][0] - 1) k = i;
+    if (k !== lastK) { lastK = k; if (k < 0) placeDot(); else { d.style.width = d.style.height = '40px'; d.style.left = (1318.5 + TAPS[k][1] * 1.038 - 20) + 'px'; d.style.top = (102 + TAPS[k][2] * 1.038 - 20) + 'px'; } }
+    d.classList.toggle('tap', k >= 0 && t >= TAPS[k][0] - .05 && t < TAPS[k][0] + .3);
+    ptRAF = requestAnimationFrame(f);
+  })();
+}
+/* Three connections: the orange circle travels to the middle and grows, splits into three circles, each gains its black half, then a small circle drops out to end the line "one pose". */
+var thT = [];
+function three(on) {
+  var d = $('dot'), box = document.querySelector('.three'), prs = box.querySelectorAll('.pair'), mid = prs[1].querySelector('.halves'), x = 0, y = 0, e;
+  thT.forEach(clearTimeout); thT = []; d.classList.remove('gone'); box.classList.remove('s0', 's1', 'fin'); [].forEach.call(prs, function (p) { p.classList.remove('on'); });
+  if (!on) return;
+  for (e = mid; e && e.id !== 'stage'; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
+  function at(ms, f) { thT.push(setTimeout(f, ms)); }
+  d.classList.remove('ring'); d.style.left = x + 'px'; d.style.top = y + 'px'; d.style.width = d.style.height = '240px';
+  at(1000, function () { box.classList.add('s0'); d.classList.add('gone'); requestAnimationFrame(function () { requestAnimationFrame(function () { box.classList.add('s1'); }); }); });
+  at(2000, function () { prs[0].classList.add('on'); });
+  at(2800, function () { prs[1].classList.add('on'); });
+  at(3600, function () { prs[2].classList.add('on'); });
+  at(4600, function () {
+    box.classList.add('fin'); d.classList.add('free'); d.style.left = (x + 120) + 'px'; d.style.top = (y + 120) + 'px'; d.style.width = d.style.height = '0px'; d.classList.remove('gone');
+    requestAnimationFrame(function () { requestAnimationFrame(function () { d.classList.remove('free'); placeDot(); }); });
+  });
+}
+/* Demo slide: once the first screen is done, the circle sits on top of the mouse cursor in the recording. Seconds into booth-demo.mp4, then the cursor's x, y on the 1920 stage. */
+var CURS = [[0.85,1869,31],[5.76,1869,31],[5.8,1618,152],[6.0,1614,152],[6.033,1611,171],[6.067,1593,237],[6.1,1555,384],[6.167,1520,545],[6.2,1520,557],[6.233,1515,656],[10.73,1515,656]], cuRAF = null;
+function cover(on) {
+  cancelAnimationFrame(cuRAF); var d = $('dot'); d.classList.remove('trk'); if (!on) return; d.classList.remove('tap');
+  var v = shots[cur].querySelector('video'), inside = false;
+  (function f() {
+    var t = v.currentTime, i, a, b, k;
+    d.classList.toggle('tap', (t >= .5 && t < .8) || (t >= 6.34 && t < 6.5));
+    if (t < CURS[0][0]) { /* first screen: glide to Start and press it */
+      inside = true; $('mini').classList.remove('on'); d.classList.remove('trk'); d.classList.add('ptr');
+      d.style.width = d.style.height = '34px'; d.style.left = (134 - 17) + 'px'; d.style.top = (769 - 17) + 'px';
+    }
+    else if (t > CURS[CURS.length - 1][0]) { if (inside) { inside = false; d.classList.remove('trk', 'ptr'); placeDot(); } }
+    else if (t < CURS[0][0] + .5) { inside = true; d.style.left = (CURS[0][1] - 17) + 'px'; d.style.top = (CURS[0][2] - 17) + 'px'; }
+    else {
+      inside = true; d.classList.remove('ptr'); d.classList.add('trk');
+      for (i = 0; i < CURS.length - 2 && t > CURS[i + 1][0]; i++);
+      a = CURS[i]; b = CURS[i + 1]; k = (t - a[0]) / (b[0] - a[0]);
+      d.style.width = d.style.height = '34px'; d.style.left = (a[1] + (b[1] - a[1]) * k - 17) + 'px'; d.style.top = (a[2] + (b[2] - a[2]) * k - 17) + 'px';
+    }
+    cuRAF = requestAnimationFrame(f);
+  })();
+}
+/* Small white dots drift across the opening like people passing. On the click, thin lines flash between near ones and fade: the connections missed. On the last slide the dots slow down and the lines stay. */
+var fRAF = null, fPulse = 0;
+function field(mode) {
+  cancelAnimationFrame(fRAF); var g = $('field').getContext('2d'); g.clearRect(0, 0, 1920, 1080); fPulse = 0; var D = $('dot'), w; D.classList.toggle('free', mode === 'pass'); if (!mode) return;
+  var P = [], i, last = performance.now(), link = 0;
+  for (i = 0; i < 18; i++) P.push({ x: Math.random() * 1920, y: 120 + Math.random() * 840, v: (i % 2 ? 1 : -1) * (40 + Math.random() * 90), r: 3.5 + Math.random() * 5 });
+  /* The orange circle is one of the dots: on the opening it drifts with the crowd, on the last slide it is the fixed point the lines reach. */
+  P[0] = mode === 'pass' ? { x: 620, y: 660, v: 75, r: 15, o: 1 } : { x: 0, y: 0, v: 0, r: 0, o: 2 };
+  (function f(now) {
+    var dt = Math.min(.05, (now - last) / 1000), a, b, j, dx, dy, d, k; last = now; g.clearRect(0, 0, 1920, 1080);
+    if (mode === 'link') link = Math.min(1, link + dt * .45); fPulse = Math.max(0, fPulse - dt * .45);
+    k = mode === 'link' ? link : fPulse;
+    for (i = 0; i < P.length; i++) { a = P[i]; a.x += a.v * dt * (mode === 'link' ? 1 - .8 * link : 1); if (a.x < -20) a.x = 1940; if (a.x > 1940) a.x = -20; }
+    if (P[0].o === 1) { D.style.width = D.style.height = '30px'; D.style.left = (P[0].x - 15) + 'px'; D.style.top = (P[0].y - 15) + 'px'; } else { w = parseFloat(D.style.width) || 0; P[0].x = parseFloat(D.style.left) + w / 2; P[0].y = parseFloat(D.style.top) + w / 2; }
+    if (k > 0) { g.lineWidth = 1.5; for (i = 0; i < P.length; i++) for (j = i + 1; j < P.length; j++) { a = P[i]; b = P[j]; dx = a.x - b.x; dy = a.y - b.y; d = Math.sqrt(dx * dx + dy * dy); if (d < 380) { g.strokeStyle = 'rgba(255,255,255,' + (.55 * k * (1 - d / 380)) + ')'; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); } } }
+    g.fillStyle = 'rgba(255,255,255,.8)'; for (i = 1; i < P.length; i++) { a = P[i]; g.beginPath(); g.arc(a.x, a.y, a.r, 0, 6.2832); g.fill(); }
+    fRAF = requestAnimationFrame(f);
+  })(last);
+}
+var scanT = null, codeT = null, leaveT = null, pctRAF = null;
+function countUp(on) {
+  cancelAnimationFrame(pctRAF); var el = $('pct'); if (!el) return; el.textContent = '58%'; if (!on) return;
+  var t0 = performance.now();
+  (function f(now) { var k = Math.min(1, Math.max(0, (now - t0 - 250) / 1300)); el.textContent = Math.round(58 * (1 - Math.pow(1 - k, 3))) + '%'; if (k < 1) pctRAF = requestAnimationFrame(f); })(t0);
+}
+function typeCode(on) {
+  clearInterval(codeT); if (!on) return;
+  var pre = $('code'), lab = $('codef'), fi = 0, pos = 0, buf = '';
+  var span = document.createElement('span'); pre.textContent = ''; pre.appendChild(span);
+  lab.textContent = CODE[0][0];
+  codeT = setInterval(function () {
+    var src = CODE[fi][1];
+    if (pos >= src.length) { fi = (fi + 1) % CODE.length; pos = 0; buf = ''; lab.textContent = CODE[fi][0]; return; }
+    buf += src.substr(pos, 9); pos += 9;
+    var lines = buf.split('\n'); if (lines.length > 17) lines = lines.slice(-17);
+    span.textContent = lines.join('\n') + '\u2588';
+  }, 30);
+}
+/* Four flat dots in a square. Two opposite corners hold still while the other two swap places, swinging past each other on a thin ellipse; then the other pair swaps. Timing traced from the reference recording. */
+var ldRAF = null;
+function loader(on) {
+  cancelAnimationFrame(ldRAF); if (!on) return;
+  var c = $('ldc'), g = c.getContext('2d'), W = c.width, t0 = performance.now(), SEG = 665, S = 62, RAD = 27, SQ = 0.7071, BULGE = 0.6;
+  function ease(x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+  function dot(x, y) { g.beginPath(); g.arc(W / 2 + x * S, W / 2 + y * S, RAD, 0, 6.2832); g.fill(); }
+  function frame(now) {
+    var t = Math.max(0, now - t0), k = Math.floor(t / SEG), th = Math.PI * ease(Math.min(1, (t % SEG) / (SEG * .86)));
+    g.clearRect(0, 0, W, W); g.fillStyle = '#d97757';
+    var co = Math.cos(th) * 1.4142, si = Math.sin(th) * BULGE, x, y;
+    if (k % 2 === 0) {            /* top-left and bottom-right swap; the other two hold */
+      dot(1, -1); dot(-1, 1);
+      x = co * -SQ + si * -SQ; y = co * -SQ + si * SQ; dot(x, y); dot(-x, -y);
+    } else {                      /* top-right and bottom-left swap */
+      dot(-1, -1); dot(1, 1);
+      x = co * SQ + si * SQ; y = co * -SQ + si * SQ; dot(x, y); dot(-x, -y);
+    }
+    ldRAF = requestAnimationFrame(frame);
+  }
+  ldRAF = requestAnimationFrame(frame);
+}
+function fit() {
+  var f = $('frame'), cs = getComputedStyle(f), w = f.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), h = f.clientHeight, k = Math.min(w / 1920, h / 1080);
+  $('stage').style.transform = 'translate(' + (-960 * k) + 'px,' + (-540 * k) + 'px) scale(' + k + ')';
+}
+function show(n, fromHash) {
+  var was = shots[cur]; cur = Math.max(0, Math.min(shots.length - 1, n)); step = 0;
+  shots.forEach(function (s) { s.classList.remove('leaving'); });
+  if (!fromHash && was && was !== shots[cur]) { was.classList.add('leaving'); clearTimeout(leaveT); leaveT = setTimeout(function () { was.classList.remove('leaving'); }, 750); }
+  shots.forEach(function (s, i) {
+    s.classList.toggle('active', i === cur);
+    [].forEach.call(s.querySelectorAll('video'), function (v) { if (i === cur) { v.currentTime = 0; var go = function () { var p = v.play(); if (p && p.catch) p.catch(function () {}); }; if (v.dataset.delay) { v.pause(); clearTimeout(v._t); v._t = setTimeout(function () { if (shots[cur] === s) go(); }, v.dataset.delay * 1000); } else go(); } else { v.pause(); clearTimeout(v._t); } });
+  });
+  document.querySelectorAll('.beat').forEach(function (b) { b.classList.remove('on'); });
+  clearTimeout(scanT); if (shots[cur].id === 'shot11') scanT = setTimeout(function () { shots[cur].querySelector('.scan').classList.add('on'); }, 700);
+  countUp(shots[cur].id === 'shot2'); montage(shots[cur].id === 'shot4'); typeCode(shots[cur].id === 'shot13'); loader(shots[cur].id === 'shot13');
+  field(shots[cur].id === 'shot1' ? 'pass' : shots[cur].id === 'shot15' ? 'link' : null); placeDot(); pointer(shots[cur].id === 'shot11'); cover(shots[cur].id === 'shotDemo'); three(shots[cur].id === 'shotThree');
+  $('count').textContent = (cur + 1) + ' / ' + shots.length;
+  $('notes').innerHTML = '<b>SHOT ' + (cur + 1) + '</b>'; $('notes').appendChild(document.createTextNode(shots[cur].dataset.notes));
+  if (!fromHash) { try { history.replaceState(null, '', '#slide-' + (cur + 1)); } catch (e) {} }
+  sendState();
+}
+/* Presenter view: press P to open the notes in a second window. Both windows stay in step on this computer, and the arrow keys or a clicker work in either one. */
+var chan = null; try { chan = new BroadcastChannel('other-half-deck'); } catch (e) {}
+function sendState() { if (chan) chan.postMessage({ type: 'state', cur: cur, step: step, beats: +(shots[cur].dataset.beats || 0), n: shots.length, notes: shots.map(function (x) { return x.dataset.notes || ''; }), t0: t0 }); }
+if (chan) chan.onmessage = function (e) { var d = e.data || {}; if (d.type !== 'cmd') return; if (d.cmd === 'next') next(); else if (d.cmd === 'prev') prev(); else if (d.cmd === 'goto') show(d.i); else if (d.cmd === 'reset') { t0 = null; show(0); } else sendState(); };
+function presenter() { var w = null; try { w = window.open('presenter.html', 'oh-presenter', 'width=1200,height=800'); } catch (e) {} if (!w) $('notes').hidden = false; }
+function next() {
+  if (t0 === null) t0 = Date.now();
+  var s = shots[cur];
+  if (step < +(s.dataset.beats || 0)) { step++; s.querySelectorAll('[data-beat="' + step + '"]').forEach(function (b) { b.classList.add('on'); }); if (s.dataset.dotBeat) placeDot(s.dataset.dotBeat); if (s.id === 'shot1') fPulse = 1; sendState(); return; }
+  if (cur < shots.length - 1) show(cur + 1); else sendState();
+}
+function prev() { if (cur > 0) show(cur - 1); }
+function fromHash() { var m = /^#slide-(\d+)$/.exec(location.hash); show(m ? +m[1] - 1 : 0, true); }
+function toggle(id) { $(id).hidden = !$(id).hidden; }
+function full() { var el = document.documentElement; try { (document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen()).catch(function () {}); } catch (e) {} }
+/* The walk-up clip ends on the demo's first frame, so it moves on to the demo by itself. */
+document.querySelector('#shotInside video').addEventListener('ended', function () { if (shots[cur].id === 'shotInside') show(cur + 1); });
+$('stage').addEventListener('click', next);
+$('b-next').addEventListener('click', next); $('b-prev').addEventListener('click', prev);
+$('b-notes').addEventListener('click', function () { toggle('notes'); });
+$('b-timer').addEventListener('click', function () { toggle('timer'); });
+$('b-full').addEventListener('click', full);
+$('b-pres').addEventListener('click', presenter);
+document.addEventListener('keydown', function (e) {
+  var k = e.key;
+  if (k === 'ArrowRight' || k === ' ' || k === 'PageDown') { e.preventDefault(); next(); }
+  else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); prev(); }
+  else if (k === 'f' || k === 'F') full();
+  else if (k === 'n' || k === 'N') toggle('notes');
+  else if (k === 't' || k === 'T') toggle('timer');
+  else if (k === 'r' || k === 'R') { t0 = null; show(0); }
+  else if (k === 'p' || k === 'P') presenter();
+});
+setInterval(function () {
+  var s = t0 === null ? 0 : Math.floor((Date.now() - t0) / 1000);
+  $('timer').textContent = Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2) + ' / 3:00';
+  $('timer').style.color = s > 180 ? '#e4002b' : '';
+}, 500);
+window.addEventListener('resize', fit); window.addEventListener('hashchange', fromHash);
+/* When the circle has nothing to point at it rests bottom left as the small loading mark: four dots that keep swapping places, always meeting. */
+(function () {
+  var c = $('mini'), g = c.getContext('2d'), W = c.width, t0 = performance.now(), SEG = 665, S = 30, RAD = 13, SQ = 0.7071, BULGE = 0.6;
+  function ease(x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+  function dot(x, y) { g.beginPath(); g.arc(W / 2 + x * S, W / 2 + y * S, RAD, 0, 6.2832); g.fill(); }
+  (function frame(now) {
+    var t = Math.max(0, now - t0), k = Math.floor(t / SEG), th = Math.PI * ease(Math.min(1, (t % SEG) / (SEG * .86)));
+    g.clearRect(0, 0, W, W); g.fillStyle = '#d97757';
+    var co = Math.cos(th) * 1.4142, si = Math.sin(th) * BULGE, x, y;
+    if (k % 2 === 0) { dot(1, -1); dot(-1, 1); x = co * -SQ + si * -SQ; y = co * -SQ + si * SQ; dot(x, y); dot(-x, -y); }
+    else { dot(-1, -1); dot(1, 1); x = co * SQ + si * SQ; y = co * -SQ + si * SQ; dot(x, y); dot(-x, -y); }
+    requestAnimationFrame(frame);
+  })(t0);
+})();
+fit(); fromHash();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (shots[cur].id !== 'shotThree') placeDot(); });
+</script>
+
+</html>
