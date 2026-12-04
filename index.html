@@ -40,6 +40,8 @@ body { background:#000; color:#fff; overflow:hidden; }
 .lockup b { font:900 30px/1 var(--display); letter-spacing:-.01em; }
 .lockup i { font:300 22px/1 var(--sans); font-style:normal; opacity:.7; }
 .lockup span { font:500 27px/1 var(--sans); letter-spacing:-.01em; }
+.lockup .pr { margin-left:10px; }
+.lockup strong { font:900 30px/1 var(--display); letter-spacing:-.01em; }
 .active .lockup { animation:fadeIn 1s 1.6s backwards; }
 @keyframes fadeIn { from { opacity:0; } }
 .card.beat { opacity:0; transition:opacity .5s; } .card.beat.on { opacity:1; }
@@ -50,8 +52,8 @@ body { background:#000; color:#fff; overflow:hidden; }
 .mont { position:absolute; inset:0; display:flex; flex-direction:column; gap:6px; background:#000; }
 .mont .row { flex:1; display:flex; gap:6px; min-height:0; }
 .mont img { min-width:0; height:100%; object-fit:cover; display:block; }
-.active .mont img { animation:tileIn .9s cubic-bezier(.2,.7,.2,1) backwards; animation-delay:calc(var(--i) * 80ms); }
-@keyframes tileIn { from { opacity:0; transform:scale(1.05); } }
+.active .mont img { animation:tileIn 1s ease backwards; animation-delay:calc(var(--d, 0) * 1ms); }
+@keyframes tileIn { from { opacity:0; } }
 #shot4 .card.scrim { background:linear-gradient(rgba(0,0,0,.28), rgba(0,0,0,.6) 50%, rgba(0,0,0,.28)); }
 .mk { position:absolute; inset:0; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:10px; padding:10px; background:#000; }
 .bx { position:relative; overflow:hidden; background:#1b1b1b; }
@@ -146,6 +148,15 @@ body { background:#000; color:#fff; overflow:hidden; }
 #dot.gone { opacity:0 !important; }
 .type { position:absolute; inset:0; display:grid; place-items:center; align-content:center; gap:6px; text-align:center; font:400 80px/1.2 var(--sans); letter-spacing:-.015em; text-transform:lowercase; color:#fff; }
 .type span { display:block; } .type em { font-style:normal; color:#d97757; }
+/* Slide 17: the orange words cycle through the three connections, then rest on "someone new". */
+.cyc { display:inline-grid; text-align:left; vertical-align:top; }
+.cyc b { grid-area:1/1; font-weight:inherit; opacity:0; }
+.active .cyc b:nth-child(1) { animation:cyc 1.7s .5s both; }
+.active .cyc b:nth-child(2) { animation:cyc 1.7s 2.2s both; }
+.active .cyc b:nth-child(3) { animation:cycEnd .6s 3.9s both; }
+.leaving .cyc b:nth-child(3) { opacity:1; }
+@keyframes cyc { 0% { opacity:0; transform:translateY(.35em); filter:blur(8px); } 18%, 80% { opacity:1; transform:none; filter:none; } 100% { opacity:0; transform:translateY(-.35em); filter:blur(8px); } }
+@keyframes cycEnd { from { opacity:0; transform:translateY(.35em); filter:blur(8px); } to { opacity:1; transform:none; filter:none; } }
 .active .type span { animation:rise 1s .3s cubic-bezier(.2,.7,.2,1) backwards; }
 .active .type span + span { animation-delay:1.5s; }
 #grain { position:absolute; inset:0; z-index:20; pointer-events:none; opacity:.07; mix-blend-mode:overlay; }
@@ -176,8 +187,8 @@ body { background:#000; color:#fff; overflow:hidden; }
 <section class="shot" id="shot12" data-beats="1" data-dot-beat="70,1010,22" data-n="12" data-notes="2:04–2:17 · “A stranger who stood exactly the way you did. Two people, one pose, one painting.” [Click. The selfie comes up and the two messages pop in by themselves.] “A connection neither of you came here for. And meeting is always your choice.”"><img class="bg" alt="Two people strike the same pose, arms raised in an arc, on either side of Forrest Bess, Untitled, 1957, at MoMA" src="pair-pose.jpg" style="object-position:50% 45%"><div class="selfie beat" data-beat="1"><img alt="The two pose twins take a selfie together in front of the painting, one holding the printed receipt" src="pair-selfie.jpg"><span class="typ t1"><i></i><i></i><i></i></span><p class="bub b1">It was so nice to meet you! Let’s get coffee</p><span class="typ t2"><i></i><i></i><i></i></span><p class="bub b2">Yes! I would love to</p></div><div class="card"><span>Someone posed the exact same way<i class="ds"></i></span></div></section>
 <section class="shot" id="shot13" data-dot="960,540,0" data-n="13" data-notes="2:17–2:26 · “We built it in three days with Claude. It shaped the idea with us, and it’s the matchmaker inside the booth.”"><div class="mk"><div class="bx"><video src="print-timelapse.mp4" muted loop playsinline preload="auto"></video><i>kiosk · 3d print</i></div><div class="bx"><video src="working-timelapse.mp4" muted loop playsinline preload="auto"></video><i>jackie + minami · building</i></div><div class="bx"><video src="solder-timelapse.mp4" muted loop playsinline preload="auto"></video><i>soldering · timelapse</i></div><div class="bx code"><b id="codef"></b><pre id="code"></pre><i>arduino + web</i></div><div class="ld" aria-hidden="true"><canvas id="ldc" width="460" height="460"></canvas></div></div></section>
 <section class="shot" id="shotTest" data-n="14" data-notes="2:26–2:35 · “In 48 hours we tested it with more than fifteen people, at ITP and at MoMA, and changed what didn’t work.”"><div class="tests"><div class="row r1"><figure style="flex:1.5"><img src="test-landing.jpg" alt="A tester reads The Other Half landing page"><figcaption>round 1 · at itp</figcaption></figure><figure style="flex:1.78"><img src="test-pose.jpg" alt="Pose tracking drawn over a tester on the Strike a pose screen"></figure><figure style="flex:1.5"><img src="test-waiting.jpg" alt="A tester waits beside the laptop while the team watches"></figure><figure style="flex:1.5"><img src="test-finding.jpg" alt="A tester watches the Finding your other half screen"></figure></div><div class="row r2"><figure style="flex:2.12"><img src="test-retake.jpg" alt="Two visitors pose in the museum on the Keep this one? screen"><figcaption>round 2 · at <span style="text-transform:none">MoMA</span></figcaption></figure><figure style="flex:1.25"><img src="test-match.jpg" alt="Two testers matched with Paul Cadmus, Plate 3 from Ballet Positions"></figure></div></div><div class="card"><span>Tested with 15+ people in 48 hours<i class="ds"></i></span></div></section>
-<section class="shot" id="shot14" data-n="14" data-notes="2:35–2:43 · “For MoMA, it’s a reason to return, to wander past the fifth floor, and to meet someone new.”"><div class="type"><span>A reason to come back.</span><span>To <em>meet someone new</em><i class="ds"></i></span></div></section>
-<section class="shot" id="shot15" data-n="15" data-notes="2:43–2:52 · Hold up the printed receipt. “Somewhere at MoMA, a painting is holding your pose. Let’s make a new connection.” [8 seconds of spare time to 3:00.]"><video class="bg" src="end-walk.mp4" muted playsinline preload="auto" aria-label="Filmed at MoMA in black and white: a slow walk through the fourth floor that ends at Forrest Bess, Untitled, 1957, as its colour returns"></video><div class="card"><span>Somewhere at <b class="nc">MoMA</b>,<br>a painting is holding your pose<i class="ds"></i></span></div><div class="lockup" aria-label="MoMA x Anthropic"><b>MoMA</b><i>&times;</i><span>Anthropic</span></div></section>
+<section class="shot" id="shot14" data-n="14" data-dot-later="3900" data-notes="2:35–2:43 · “For MoMA, it’s a reason to return, to wander past the fifth floor, and to meet someone new.”"><div class="type"><span>A reason to come back.</span><span>To meet <em class="cyc"><b>a painting</b><b>an artist</b><b>someone new</b></em><i class="ds"></i></span></div></section>
+<section class="shot" id="shot15" data-n="15" data-notes="2:43–2:52 · Hold up the printed receipt. “Somewhere at MoMA, a painting is holding your pose. Let’s make a new connection.” [8 seconds of spare time to 3:00.]"><video class="bg" src="end-walk.mp4" muted playsinline preload="auto" aria-label="Filmed at MoMA in black and white: a slow walk through the fourth floor that ends at Forrest Bess, Untitled, 1957, as its colour returns"></video><div class="card"><span>Somewhere at <b class="nc">MoMA</b>,<br>a painting is holding your pose<i class="ds"></i></span></div><div class="lockup" aria-label="MoMA x Anthropic presents The Other Half"><b>MoMA</b><i>&times;</i><span>Anthropic</span><i class="pr">presents</i><strong>The Other Half</strong></div></section>
 
 <canvas id="field" width="1920" height="1080" aria-hidden="true"></canvas>
 <div id="dot" aria-hidden="true"></div>
@@ -208,8 +219,13 @@ Object.keys(FOOTAGE).forEach(function (n) {
 });
 /* Load every montage photo once, up front, so each swap is a clean cut with no blank frame while a photo loads. */
 var PRE = STACK.map(function (src) { var im = new Image(); im.alt = ''; im.decoding = 'sync'; im.src = src; if (im.decode) im.decode().catch(function () {}); return im; });
-/* Slide 4 is now a fixed wall of ten photos that build in one by one, so there is nothing to cycle. */
-function montage(on) { clearInterval(montT); }
+/* Slide 4: a fixed wall of ten photos. Each time the slide opens they fade in one at a time, in a new random order. */
+function montage(on) {
+  clearInterval(montT); if (!on) return;
+  var ims = [].slice.call(document.querySelectorAll('#mont img')), i, j, t;
+  for (i = ims.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = ims[i]; ims[i] = ims[j]; ims[j] = t; }
+  ims.forEach(function (im, k) { im.style.setProperty('--d', 150 + k * 280); });
+}
 function placeDot(spec) {
   var d = $('dot'), s = shots[cur], x, y, w, ring = false, el = s.querySelector('.ds:not([style])');
   spec = spec || s.dataset.dot;
@@ -296,7 +312,7 @@ function field(mode) {
     fRAF = requestAnimationFrame(f);
   })(last);
 }
-var scanT = null, codeT = null, leaveT = null, pctRAF = null;
+var scanT = null, codeT = null, leaveT = null, pctRAF = null, dotT = null;
 function countUp(on) {
   cancelAnimationFrame(pctRAF); var el = $('pct'); if (!el) return; el.textContent = '58%'; if (!on) return;
   var t0 = performance.now();
@@ -352,7 +368,9 @@ function show(n, fromHash) {
   document.querySelectorAll('.beat').forEach(function (b) { b.classList.remove('on'); });
   clearTimeout(scanT); if (shots[cur].id === 'shot11') scanT = setTimeout(function () { shots[cur].querySelector('.scan').classList.add('on'); }, 700);
   countUp(shots[cur].id === 'shot2'); montage(shots[cur].id === 'shot4'); typeCode(shots[cur].id === 'shot13'); loader(shots[cur].id === 'shot13');
-  field(shots[cur].id === 'shot1' ? 'pass' : shots[cur].id === 'shot15' ? 'link' : null); placeDot(); pointer(shots[cur].id === 'shot11'); cover(shots[cur].id === 'shotDemo'); three(shots[cur].id === 'shotThree');
+  field(shots[cur].id === 'shot1' ? 'pass' : shots[cur].id === 'shot15' ? 'link' : null); placeDot(); pointer(shots[cur].id === 'shot11');
+  /* On slide 17 the full stop waits for the last cycling word, so it lands right after "someone new". */
+  clearTimeout(dotT); if (shots[cur].dataset.dotLater) { var dl = shots[cur]; $('dot').style.width = $('dot').style.height = '0px'; dotT = setTimeout(function () { if (shots[cur] === dl) placeDot(); }, +dl.dataset.dotLater); } cover(shots[cur].id === 'shotDemo'); three(shots[cur].id === 'shotThree');
   $('count').textContent = (cur + 1) + ' / ' + shots.length;
   $('notes').innerHTML = '<b>SHOT ' + (cur + 1) + '</b>'; $('notes').appendChild(document.createTextNode(shots[cur].dataset.notes));
   if (!fromHash) { try { history.replaceState(null, '', '#slide-' + (cur + 1)); } catch (e) {} }
