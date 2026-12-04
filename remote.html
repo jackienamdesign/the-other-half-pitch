@@ -89,8 +89,11 @@ if (room && window.EventSource) {
   es.onerror = function () { $('live').classList.remove('on'); };
   es.onmessage = function (e) {
     var m; try { m = JSON.parse(e.data); m = JSON.parse(m.message); } catch (x) { return; }
-    if (!m || m.from !== 'deck') return;
-    $('live').classList.add('on');
+    if (!m || m.id === me || m.hello) return;
+    if (m.from === 'phone' && m.reset) { cur = 0; step = 0; t0 = null; render(); return; }
+    if (m.from !== 'deck' && m.from !== 'phone') return; /* a second phone (Minami's) stays in step too */
+    if (m.from === 'deck') $('live').classList.add('on');
+    if (t0 === null && (m.i > 0 || m.s > 0)) t0 = Date.now();
     if (m.i !== cur || m.s !== step) { cur = m.i | 0; step = m.s | 0; render(); }
   };
 }
