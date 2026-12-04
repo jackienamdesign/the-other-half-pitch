@@ -197,6 +197,7 @@ body.fs, body.fs.idle { cursor:none; }
 <canvas id="field" width="1920" height="1080" aria-hidden="true"></canvas>
 <div id="dot" aria-hidden="true"></div>
 <canvas id="mini" width="144" height="144" aria-hidden="true"></canvas>
+<audio id="endmusic" src="end-music.mp3" preload="auto"></audio>
 <svg id="grain" aria-hidden="true"><filter id="gn"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#gn)"/></svg>
 </div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="bl" x="-30%" width="160%"><feGaussianBlur stdDeviation="5 1.2"/></filter></svg>
@@ -374,7 +375,7 @@ function show(n, fromHash) {
   countUp(shots[cur].id === 'shot2'); montage(shots[cur].id === 'shot4'); typeCode(shots[cur].id === 'shot13'); loader(shots[cur].id === 'shot13');
   field(shots[cur].id === 'shot1' ? 'pass' : shots[cur].id === 'shot15' ? 'link' : null); placeDot(); pointer(shots[cur].id === 'shot11');
   /* On slide 17 the full stop waits for the last cycling word, so it lands right after "someone new". */
-  clearTimeout(dotT); if (shots[cur].dataset.dotLater) { var dl = shots[cur]; $('dot').style.width = $('dot').style.height = '0px'; dotT = setTimeout(function () { if (shots[cur] === dl) placeDot(); }, +dl.dataset.dotLater); } cover(shots[cur].id === 'shotDemo'); three(shots[cur].id === 'shotThree');
+  clearTimeout(dotT); if (shots[cur].dataset.dotLater) { var dl = shots[cur]; $('dot').style.width = $('dot').style.height = '0px'; dotT = setTimeout(function () { if (shots[cur] === dl) placeDot(); }, +dl.dataset.dotLater); } cover(shots[cur].id === 'shotDemo'); three(shots[cur].id === 'shotThree'); music(shots[cur].id === 'shot15');
   $('count').textContent = (cur + 1) + ' / ' + shots.length;
   $('notes').innerHTML = '<b>SHOT ' + (cur + 1) + '</b>'; $('notes').appendChild(document.createTextNode(shots[cur].dataset.notes));
   if (!fromHash) { try { history.replaceState(null, '', '#slide-' + (cur + 1)); } catch (e) {} }
@@ -394,6 +395,15 @@ function next() {
 function prev() { if (cur > 0) show(cur - 1); }
 function fromHash() { var m = /^#slide-(\d+)$/.exec(location.hash); show(m ? +m[1] - 1 : 0, true); }
 function toggle(id) { $(id).hidden = !$(id).hidden; }
+/* Ambient music only on the last slide: it fades in over 2.5 s when the slide opens and fades out if you go back. The track ends with its own fade. */
+var musRAF = null;
+function music(on) {
+  var a = $('endmusic'); if (!a) return; cancelAnimationFrame(musRAF);
+  if (!on && a.paused) return;
+  var from = on ? 0 : a.volume, to = on ? .6 : 0, dur = on ? 2500 : 1200, ts = performance.now();
+  if (on) { a.currentTime = 0; a.volume = 0; var p = a.play(); if (p && p.catch) p.catch(function () {}); }
+  (function f(now) { var k = Math.min(1, Math.max(0, (now - ts) / dur)); a.volume = from + (to - from) * k; if (k < 1) musRAF = requestAnimationFrame(f); else if (!on) a.pause(); })(ts);
+}
 function full() { var el = document.documentElement; try { (document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen()).catch(function () {}); } catch (e) {} }
 /* The walk-up clip ends on the demo's first frame, so it moves on to the demo by itself. */
 document.querySelector('#shotInside video').addEventListener('ended', function () { if (shots[cur].id === 'shotInside') show(cur + 1); });
