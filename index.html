@@ -450,5 +450,68 @@ fit(); fromHash();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (shots[cur].id !== 'shotThree') placeDot(); });
 </script>
 
+<div id="rmt" hidden><div class="rbox"><p class="rk">Phone remote</p><div id="rqr"></div><p class="rcode" id="rcode"></p><p class="rhint">Scan with your phone. Your notes open there and the phone moves the slides.<br>Press M or Esc to close.</p></div></div>
+<style>
+#rmt { position:fixed; inset:0; z-index:200; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.88); font-family:var(--sans); color:#f4f2ee; text-align:center; }
+#rmt[hidden] { display:none; }
+#rmt .rk { margin:0 0 22px; font:500 15px var(--mono); letter-spacing:.14em; text-transform:uppercase; color:#d97757; }
+#rqr { background:#fff; padding:18px; display:inline-block; border-radius:14px; }
+#rmt .rcode { margin:20px 0 8px; font:500 34px var(--mono); letter-spacing:.2em; }
+#rmt .rhint { margin:0; font-size:17px; line-height:1.5; color:#9a9a95; }
+#rdot { position:fixed; left:12px; bottom:12px; width:8px; height:8px; border-radius:50%; background:#3c8; z-index:100; opacity:0; transition:opacity .3s; }
+body:not(.idle):not(.fs) #rdot.on { opacity:.8; }
+</style>
+<span id="rdot" title="Phone remote connected"></span>
+<script>
+/* Phone remote. Press M (or the Remote button): the deck shows a QR code for remote.html with a private room code.
+   Phone and deck talk through ntfy.sh, a free public relay, so they can be on any network. The phone sends the slide and beat it wants;
+   the deck reports back when it moves on its own (keyboard, auto-advance), so both always agree. */
+(function () {
+  if (!/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)) return; /* only on the published site, where remote.html lives */
+  var RELAY = 'https://ntfy.sh/', room = null, es = null, applying = false, me = Math.random().toString(36).slice(2, 8);
+  try { room = new URLSearchParams(location.search).get('room'); } catch (e) {}
+  function topic() { return 'other-half-' + room; }
+  function pub(o) { if (!room) return; o.from = 'deck'; o.id = me; try { fetch(RELAY + topic(), { method: 'POST', body: JSON.stringify(o) }).catch(function () {}); } catch (e) {} }
+  function apply(d) {
+    applying = true;
+    try {
+      if (d.reset) { t0 = null; show(0); }
+      else {
+        var i = Math.max(0, Math.min(shots.length - 1, d.i | 0)), s = d.s | 0;
+        if (t0 === null && (i > 0 || s > 0)) t0 = Date.now();
+        if (i !== cur || s < step) show(i);
+        while (cur === i && step < s && step < +(shots[cur].dataset.beats || 0)) next();
+      }
+    } finally { applying = false; }
+  }
+  function listen() {
+    if (!room || es || !window.EventSource) return;
+    try { es = new EventSource(RELAY + topic() + '/sse'); } catch (e) { return; }
+    es.onmessage = function (e) {
+      var m; try { m = JSON.parse(e.data); m = JSON.parse(m.message); } catch (x) { return; }
+      if (!m || m.from !== 'phone') return;
+      $('rdot').classList.add('on'); if (!$('rmt').hidden) $('rmt').hidden = true;
+      if (m.hello) { pub({ i: cur, s: step }); return; }
+      apply(m);
+    };
+  }
+  var _send = sendState;
+  sendState = function () { _send(); if (!applying && room) pub({ i: cur, s: step }); };
+  function panel() {
+    var r = $('rmt');
+    if (!r.hidden) { r.hidden = true; return; }
+    if (!room) { room = Math.random().toString(36).slice(2, 8); try { var u = new URL(location.href); u.searchParams.set('room', room); history.replaceState(null, '', u.toString()); } catch (e) {} }
+    listen();
+    var url = new URL('remote.html?room=' + room, location.href).toString();
+    $('rcode').textContent = room.toUpperCase(); r.hidden = false;
+    var draw = function () { $('rqr').innerHTML = ''; new QRCode($('rqr'), { text: url, width: 300, height: 300, colorDark: '#111111', colorLight: '#ffffff' }); };
+    if (window.QRCode) draw(); else { var sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'; sc.onload = draw; sc.onerror = function () { $('rqr').textContent = url; }; document.head.appendChild(sc); }
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'm' || e.key === 'M') panel(); else if (e.key === 'Escape') $('rmt').hidden = true; });
+  var b = document.createElement('button'); b.id = 'b-rmt'; b.textContent = 'Remote'; b.addEventListener('click', panel); $('bar').appendChild(b);
+  listen();
+})();
+</script>
+
 </body></html>
 </html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0c0c0c">
+<title>The Other Half · Remote</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#0c0c0c; --ink:#f4f2ee; --dim:#8a8a85; --line:#262624; --acc:#d97757; --sans:-apple-system, "SF Pro Text", Inter, system-ui, sans-serif; --mono:"IBM Plex Mono", ui-monospace, monospace; }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { margin:0; height:100%; background:var(--bg); color:var(--ink); font-family:var(--sans); }
+body { display:flex; flex-direction:column; height:100dvh; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+header { display:flex; align-items:center; gap:12px; padding:14px 18px; border-bottom:1px solid var(--line); font:500 13px var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--dim); }
+header b { color:var(--ink); font-weight:500; }
+#time { margin-left:auto; font-size:22px; color:var(--ink); letter-spacing:.02em; }
+#time.warn { color:#ffd60a; } #time.over { color:#ff6b5b; }
+.dot { width:10px; height:10px; border-radius:50%; background:#555; flex:none; }
+.dot.on { background:#3c8; }
+main { flex:1; overflow:auto; padding:18px 20px 10px; }
+#cue { margin:0 0 10px; font:500 13px var(--mono); color:var(--acc); letter-spacing:.06em; }
+#notes { margin:0; font-size:24px; line-height:1.38; font-weight:500; letter-spacing:-.01em; }
+#notes .dir { display:block; margin:.5em 0; font-size:.68em; font-weight:400; color:#ffd60a; font-style:normal; }
+#beat { margin:14px 0 0; font:400 13px var(--mono); color:var(--acc); }
+#next { margin:16px 0 0; padding-top:12px; border-top:1px solid var(--line); font-size:15px; line-height:1.45; color:var(--dim); }
+#next span { display:block; font:500 11px var(--mono); letter-spacing:.08em; text-transform:uppercase; margin-bottom:4px; }
+footer { display:grid; grid-template-columns:1fr 2.2fr; gap:10px; padding:12px 14px 14px; border-top:1px solid var(--line); }
+button { font:600 18px var(--sans); color:var(--ink); background:#1b1b1a; border:1px solid #333; border-radius:18px; padding:0; height:84px; touch-action:manipulation; }
+button:active { transform:scale(.98); }
+#b-next { background:var(--acc); border-color:var(--acc); color:#fff; font-size:22px; }
+#tools { display:flex; gap:8px; padding:0 14px 10px; }
+#tools button { height:40px; font-size:14px; font-weight:500; flex:1; border-radius:12px; color:var(--dim); }
+#err { display:none; padding:10px 18px; background:#3a1a14; color:#ffb4a3; font-size:14px; }
+</style>
+</head>
+<body>
+<header><span class="dot" id="live"></span><span>Slide <b id="num">–</b> / <b id="tot">–</b></span><span id="time">0:00</span></header>
+<div id="err"></div>
+<main><p id="cue"></p><p id="notes">Loading your notes…</p><p id="beat"></p><div id="next"></div></main>
+<div id="tools"><button id="b-sync">Sync</button><button id="b-reset">Restart</button></div>
+<footer><button id="b-prev">← Back</button><button id="b-next">Next →</button></footer>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var RELAY = 'https://ntfy.sh/', room = new URLSearchParams(location.search).get('room'), me = Math.random().toString(36).slice(2, 8);
+var S = [], cur = 0, step = 0, t0 = null;
+function err(m) { $('err').textContent = m; $('err').style.display = m ? 'block' : 'none'; }
+if (!room) err('No room code. On the laptop, press M in the deck and scan the QR code.');
+function topic() { return 'other-half-' + room; }
+function pub(o) {
+  o.from = 'phone'; o.id = me;
+  return fetch(RELAY + topic(), { method: 'POST', body: JSON.stringify(o) }).then(function (r) { if (!r.ok) err(r.status === 429 ? 'The relay is rate limiting us. Use the laptop keys for now.' : 'Could not reach the deck (' + r.status + ').'); else err(''); }).catch(function () { err('No connection. Check the phone’s internet.'); });
+}
+function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+function split(n) { var i = n.indexOf(' · '); return i > -1 ? [n.slice(0, i), n.slice(i + 3)] : ['', n]; }
+function fmt(n) { return esc(n).replace(/\[([^\]]+)\]/g, '<i class="dir">$1</i>'); }
+function render() {
+  if (!S.length) return;
+  var p = split(S[cur].notes), q = cur + 1 < S.length ? split(S[cur + 1].notes) : null, b = S[cur].beats;
+  $('num').textContent = cur + 1; $('tot').textContent = S.length; $('cue').textContent = p[0];
+  $('notes').innerHTML = fmt(p[1]);
+  $('beat').textContent = b && step < b ? 'Next tap stays on this slide (' + (step + 1) + ' of ' + b + ')' : '';
+  $('next').innerHTML = q ? '<span>Next</span>' + fmt(q[1]).replace(/<i class="dir">[^<]*<\/i>/g, ' ').slice(0, 160) + '…' : '<span>Next</span>End of the deck.';
+  document.querySelector('main').scrollTop = 0;
+}
+function go(i, s) { cur = i; step = s; if (t0 === null && (i > 0 || s > 0)) t0 = Date.now(); render(); pub({ i: i, s: s }); }
+function next() { if (!S.length) return; if (step < S[cur].beats) go(cur, step + 1); else if (cur < S.length - 1) go(cur + 1, 0); }
+function prev() { if (cur > 0) go(cur - 1, 0); }
+$('b-next').onclick = next; $('b-prev').onclick = prev;
+$('b-reset').onclick = function () { cur = 0; step = 0; t0 = null; render(); pub({ reset: 1 }); };
+$('b-sync').onclick = function () { pub({ hello: 1 }); };
+document.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); next(); } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); } });
+setInterval(function () {
+  var s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0;
+  $('time').textContent = Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2) + ' / 3:00';
+  $('time').className = s >= 180 ? 'over' : s >= 165 ? 'warn' : '';
+}, 250);
+/* The notes come straight from the deck page, so they always match it. */
+fetch('index.html', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (h) {
+  var d = new DOMParser().parseFromString(h, 'text/html');
+  S = [].map.call(d.querySelectorAll('section.shot'), function (x) { return { notes: x.getAttribute('data-notes') || '', beats: +(x.getAttribute('data-beats') || 0) }; });
+  render();
+}).catch(function () { $('notes').textContent = 'Could not load the notes.'; });
+/* Listen for the deck, so the phone follows when the laptop moves on its own. */
+if (room && window.EventSource) {
+  var es = new EventSource(RELAY + topic() + '/sse');
+  es.onopen = function () { $('live').classList.add('on'); pub({ hello: 1 }); };
+  es.onerror = function () { $('live').classList.remove('on'); };
+  es.onmessage = function (e) {
+    var m; try { m = JSON.parse(e.data); m = JSON.parse(m.message); } catch (x) { return; }
+    if (!m || m.from !== 'deck') return;
+    $('live').classList.add('on');
+    if (m.i !== cur || m.s !== step) { cur = m.i | 0; step = m.s | 0; render(); }
+  };
+}
+/* Keep the phone screen awake while presenting. */
+function awake() { try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function () {}); } catch (e) {} }
+awake(); document.addEventListener('visibilitychange', function () { if (!document.hidden) awake(); });
+</script>
+</body>
+</html>

@@ -13,6 +13,14 @@ Both windows must be in the same browser on the same computer (they talk over a 
 
 Other keys in the deck: **N** shows notes on the deck itself, **T** shows the timer, **R** restarts.
 
+## Phone remote (works across devices)
+
+1. On the laptop, open the live site and press **M** (or the Remote button). A QR code appears.
+2. Scan it with your phone. The phone shows your notes, the timer, and big Back / Next buttons.
+3. Tap Next on the phone and the deck moves. If someone uses the laptop keys, the phone follows.
+
+Phone and laptop can be on different networks. They talk through ntfy.sh, a free public relay, using a random room code. Keep a clicker or the laptop keys as a backup.
+
 ## Running it locally
 
 Any static server works, for example `python3 -m http.server` in this folder, then open http://localhost:8000.
