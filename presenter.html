@@ -58,7 +58,7 @@ function render() {
   $('next').innerHTML = q ? fmt(q[1]).replace(/<i class="dir">[^<]*<\/i>/g, ' ').slice(0, 220) + '…' : 'End of the deck.';
   document.title = (st.cur + 1) + '/' + st.n + ' · The Other Half · Presenter';
 }
-chan.onmessage = function (e) { var d = e.data || {}; if (d.type !== 'state') return; if (!target && d.deck) target = d.deck; if (target && d.deck && d.deck !== target) return; st = d; render(); };
+chan.onmessage = function (e) { var d = e.data || {}; if (d.type !== 'state') return; if (!target && d.deck) target = d.deck; if (target && d.deck !== target) return; /* ignore any other deck window, including old copies */ st = d; render(); };
 setInterval(function () {
   var s = st && st.t0 ? Math.floor((Date.now() - st.t0) / 1000) : 0, el = $('time');
   el.textContent = Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2) + ' / 3:00';
